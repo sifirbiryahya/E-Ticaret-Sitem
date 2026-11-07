@@ -88,6 +88,53 @@ export type ProductDetailDTO = ProductCardDTO & {
   upsell: UpsellDTO | null;
 };
 
+/** `/api/cart/price` satır uyarısı. Öncelik: OUT_OF_STOCK > QTY_REDUCED > PRICE_CHANGED. */
+export type CartIssue = "OUT_OF_STOCK" | "QTY_REDUCED" | "PRICE_CHANGED";
+
+export type PricedLineDTO = {
+  variantId: string;
+  /** Çapraz satış satırıysa bağlı olduğu ana varyant id'si. */
+  upsellOf: string | null;
+  /** Çapraz satış indirimi gerçekten uygulandı mı (sunucu karar verir). */
+  isUpsell: boolean;
+  upsellDiscountPct: number;
+  slug: string;
+  name: string;
+  image: ImageDTO | null;
+  colorName: string | null;
+  sizeLabel: string;
+  sku: string;
+  /** İstemcinin istediği adet. */
+  requestedQty: number;
+  /** Stoğa kırpılmış gerçek adet (tükenmişse requestedQty). */
+  qty: number;
+  stock: number;
+  unitPriceMinor: number;
+  /** Üstü çizili gösterilecek indirimsiz birim fiyat. */
+  compareAtUnitPriceMinor: number;
+  /** Tükenmiş satır için 0 (toplamdan hariç). */
+  lineTotalMinor: number;
+  issue: CartIssue | null;
+  /** "Düzenle" için aynı ürünün bedenleri. */
+  sizes: { variantId: string; sizeLabel: string; inStock: boolean }[];
+};
+
+export type CartPriceDTO = {
+  lines: PricedLineDTO[];
+  /** Katalogda artık olmayan / yayında olmayan satırlar: istemci sepetten siler. */
+  unavailable: { variantId: string; upsellOf: string | null }[];
+  subtotalMinor: number;
+  /** Tükenen satırlar hariç adet toplamı. */
+  itemCount: number;
+  /** Tükenmiş satır varsa ödeme adımı engellenir. */
+  blocked: boolean;
+};
+
+export type VariantOptionsDTO = {
+  productName: string;
+  variants: VariantDTO[];
+};
+
 export type FacetsDTO = Facets;
 
 export type CollectionDTO = {

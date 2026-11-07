@@ -3,34 +3,42 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CartBagIcon, CartFilledIcon, Icon } from "@/components/icons";
-import { ButtonLink } from "@/components/ui/button";
-import { Drawer } from "@/components/ui/drawer";
+import { CartBagIcon, Icon } from "@/components/icons";
 import { IconButton, iconButtonVariants } from "@/components/ui/icon-button";
-import { countItems } from "@/lib/cart";
-import { useCart } from "@/lib/cart-store";
+import { CART_STORAGE_KEY, selectCount, useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
 
-// Panel ilk açılışta yüklenir (ilk boyama JS bütçesini şişirmez).
+// Panel ve çekmece ilk açılışta yüklenir (ilk boyama JS bütçesini şişirmez).
 const SearchPanel = dynamic(() => import("./search-panel").then((module) => module.SearchPanel), {
   ssr: false,
 });
+const loadCartDrawer = () => import("@/components/shop/cart/cart-drawer").then((module) => module.CartDrawer);
+const CartDrawer = dynamic(loadCartDrawer, { ssr: false });
 
 /**
  * Header sağ ikonları: arama (panel açar/kapar), kullanıcı (`/giris`; girişliyse `/hesabim` Faz 9),
- * sepet (boş çekmeceyi açar; gerçek veri Faz 8).
+ * sepet (çekmeceyi açar; rozet gerçek adet toplamıdır).
  */
 export function HeaderActions() {
-  const cartOpen = useCart((state) => state.drawerOpen);
   const openCart = useCart((state) => state.openDrawer);
-  const closeCart = useCart((state) => state.closeDrawer);
-  const count = useCart((state) => countItems(state.lines));
+  const cartOpen = useCart((state) => state.drawerOpen);
+  const count = useCart(selectCount);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [drawerLoaded, setDrawerLoaded] = useState(false);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
 
-  // localStorage'daki sepet mount sonrası yüklenir (SSR çıktısıyla uyumsuzluk olmasın).
+  // Çekmece ilk kez açıldığında (her yerden: PDP "Sepete ekle" dahil) bileşen yüklenir ve bağlı kalır.
+  if (cartOpen && !drawerLoaded) setDrawerLoaded(true);
+
+  // localStorage'daki sepet mount sonrası yüklenir (SSR çıktısıyla uyumsuzluk olmasın);
+  // başka sekmede sepet değişince (`storage` olayı) yeniden okunur → sekmeler arası tutarlılık.
   useEffect(() => {
     void useCart.persist.rehydrate();
+    function onStorage(event: StorageEvent) {
+      if (event.key === CART_STORAGE_KEY || event.key === null) void useCart.persist.rehydrate();
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const closeSearch = useCallback(() => {
@@ -57,23 +65,17 @@ export function HeaderActions() {
       >
         <Icon name="user" />
       </Link>
-      <IconButton aria-label={`Sepet ${count}`} aria-haspopup="dialog" onClick={openCart}>
+      <IconButton
+        aria-label={`Sepet ${count}`}
+        aria-haspopup="dialog"
+        onClick={openCart}
+        onPointerEnter={() => void loadCartDrawer()}
+        onFocus={() => void loadCartDrawer()}
+      >
         <CartBagIcon count={count} />
       </IconButton>
 
-      <Drawer open={cartOpen} onClose={closeCart} title={`Sepetim ( ${count} )`}>
-        <div className="flex flex-col items-center pt-7">
-          <CartFilledIcon className="h-[134px] w-[150px] text-drawer-icon" />
-          <p className={count > 0 ? "mt-4 text-center text-15 font-semibold" : "sr-only"}>
-            {count > 0 ? `Sepetinizde ${count} ürün var` : "Sepetiniz boş"}
-          </p>
-          <div className="mt-7 w-full border-t border-drawer-line pt-6">
-            <ButtonLink variant="drawer" href="/" onClick={closeCart}>
-              {count > 0 ? "Alışverişe devam et" : "Alışverişe başla"}
-            </ButtonLink>
-          </div>
-        </div>
-      </Drawer>
+      {drawerLoaded ? <CartDrawer /> : null}
     </div>
   );
 }

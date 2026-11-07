@@ -10,6 +10,7 @@ import { ChipGroup } from "@/components/ui/chip-group";
 import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { siteConfig } from "@/config/site";
+import type { CartLineInput } from "@/lib/cart";
 import { useCart } from "@/lib/cart-store";
 import { formatTRY } from "@/lib/money";
 import { pdpTotal } from "@/lib/pdp-total";
@@ -25,8 +26,8 @@ type Intent = "cart" | "buy";
 
 /**
  * PDP bilgi paneli (PAGES-SPEC P3–P9). Tek durum kaynağı: seçili beden, çapraz satış anahtarı
- * ve upsell bedeni. Sepet Faz 8'e kadar geçici store'dur (`useCart`); fiyat/stok istemciden
- * güvenilmez, sunucu ödeme öncesi `variantId`'lerden yeniden hesaplar.
+ * ve upsell bedeni. Sepet `useCart` store'udur; fiyat/stok istemciden güvenilmez,
+ * sunucu (`/api/cart/price`, ödeme öncesi yine) `variantId`'lerden yeniden hesaplar.
  */
 export function BuyBox({ product }: BuyBoxProps) {
   const router = useRouter();
@@ -82,8 +83,16 @@ export function BuyBox({ product }: BuyBoxProps) {
       sizeRef.current?.scrollIntoView({ block: "center" });
       return;
     }
-    const items = [{ variantId }];
-    if (upsell && upsellOn) items.push({ variantId: upsellVariantId });
+    // Çapraz satış satırı ana varyanta bağlanır (ana silinirse o da gider). `seenPriceMinor`
+    // yalnız "fiyat değişti" uyarısı içindir; tutarı sunucu belirler.
+    const items: CartLineInput[] = [{ variantId, seenPriceMinor: product.priceMinor }];
+    if (upsell && upsellOn) {
+      items.push({
+        variantId: upsellVariantId,
+        upsellOf: variantId,
+        seenPriceMinor: upsell.upsellPriceMinor,
+      });
+    }
     addToCart(items, { openDrawer: intent === "cart" });
     if (intent === "buy") router.push("/odeme");
   }

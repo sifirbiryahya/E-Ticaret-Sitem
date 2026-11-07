@@ -109,6 +109,21 @@
   --spacing-search-panel: 480px; /* masaüstü arama paneli yüksekliği (wf-12 ≈ 480) */
   --spacing-search-input: 56px; /* büyük underline girdi */
 
+  /* ── Faz 8: sepet (ref 07/08, wf-06/07) ───────────── */
+  --spacing-cart-thumb-w: 43px; /* çekmece satır görseli (wf-07 D2: 43×60) */
+  --spacing-cart-thumb-h: 60px;
+  --spacing-cart-thumb-page-w: 54px; /* /sepet satır görseli (ref 08: ≈ 54×80) */
+  --spacing-cart-thumb-page-h: 80px;
+  --spacing-drawer-bar: 54px; /* "ÖDEME ADIMINA GİT" çubuğu (wf-07 D3) */
+  --spacing-drawer-total: 75px; /* siyah "Toplam / SEPETE GİT" çubuğu (wf-07 D4) */
+  --container-cart-summary: 462px; /* sipariş özeti kutusu (ref 08: x=1224–1686) */
+  /* Satır sütun ofsetleri (visual-qa: ref 08 görsel +13 / metin +104; ref 07 görsel +27 / metin +104) */
+  --spacing-cart-inset-page: 13px;
+  --spacing-cart-gap-page: 37px;
+  --spacing-cart-inset-drawer: 11px;
+  --spacing-cart-gap-drawer: 34px;
+  --spacing-cart-gutter: 8px; /* /sepet konteyner yan boşluğu (ref 08: içerik x=218 → 1686) */
+
   /* ── Faz 2: yazı boyutları (Tailwind ölçeğinde olmayanlar) ── */
   --text-11: 11px;
   --text-13: 13px;
@@ -231,6 +246,12 @@ h4 {
 [data-surface="light"] :focus-visible,
 [data-surface="light"]:focus-visible {
   outline-color: var(--color-drawer-fg);
+}
+
+/* Açık yüzey içindeki koyu çubuk (sepet çekmecesi alt çubuğu): halka yine beyaz. */
+[data-surface="dark"] :focus-visible,
+[data-surface="dark"]:focus-visible {
+  outline-color: var(--color-fg);
 }
 
 /* PDP ürün açıklaması (sanitize edilmiş HTML): vurgu sınıfları, inline renk yok. */

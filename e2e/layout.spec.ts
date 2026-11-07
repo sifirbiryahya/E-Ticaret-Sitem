@@ -96,7 +96,7 @@ test("mobile menu opens as an accordion and closes with Escape", async ({
 });
 
 test("cart icon opens the empty cart drawer", async ({ page }) => {
-  await page.getByRole("button", { name: /^Sepet/ }).click();
+  await page.getByRole("button", { name: /^Sepet \d+$/ }).click();
   const drawer = page.getByRole("dialog", { name: /Sepetim/ });
   await expect(drawer).toBeVisible();
   await expect(drawer.getByText("Sepetiniz boş")).toBeVisible();

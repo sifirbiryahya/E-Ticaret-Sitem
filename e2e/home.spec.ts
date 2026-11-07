@@ -55,9 +55,48 @@ test("hero slider: dots, arrows and keyboard", async ({ page }, testInfo) => {
 });
 
 test("product cards link to the product page", async ({ page }) => {
-  const first = page.getByRole("region", { name: "Öne Çıkanlar" }).getByRole("link", { name: /^Sepete ekle:/ }).first();
+  const first = page
+    .getByRole("region", { name: "Öne Çıkanlar" })
+    .getByRole("heading", { level: 3 })
+    .getByRole("link")
+    .first();
   await expect(first).toBeVisible();
   await expect(first).toHaveAttribute("href", /^\/urun\/.+/);
+});
+
+test("quick add: size picker adds to the cart and opens the drawer", async ({ page }) => {
+  await page.evaluate(() => window.localStorage.removeItem("cart-v1"));
+  await page.reload();
+  const region = page.getByRole("region", { name: "Öne Çıkanlar" });
+  // Seed: yüzüğün 7/8/11 bedeni tükenmiş, 9/10/12 var. Klavye ile (carousel dışı kartlarda da çalışsın).
+  const quickAdd = region.getByRole("button", { name: "Sepete ekle: Mühür Yüzük Gümüş" });
+  await quickAdd.focus();
+  await page.keyboard.press("Enter");
+
+  const picker = region.getByRole("group", { name: /için beden seçin/ });
+  await expect(picker).toBeVisible();
+  await expect(picker.getByRole("button", { name: "7 (tükendi)" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+  await expect(quickAdd).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await picker.getByRole("button", { name: "9", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  const drawer = page.getByRole("dialog", { name: /Sepetim \( 1 \)/ });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Adedi artır" })).toBeVisible();
+});
+
+test("quick add: single-size product is added directly", async ({ page }) => {
+  await page.evaluate(() => window.localStorage.removeItem("cart-v1"));
+  await page.reload();
+  const region = page.getByRole("region", { name: "Öne Çıkanlar" });
+  const quickAdd = region.getByRole("button", { name: "Sepete ekle: Erkek Parfüm 100 ml" });
+  await quickAdd.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: /Sepetim \( 1 \)/ })).toBeVisible();
+  await expect(region.getByRole("group", { name: /için beden seçin/ })).toBeHidden();
 });
 
 test("review carousel pages with arrows and dots", async ({ page }, testInfo) => {

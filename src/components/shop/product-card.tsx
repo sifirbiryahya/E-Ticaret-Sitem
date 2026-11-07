@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import type { ProductCardDTO } from "@/server/dto";
+import { QuickAdd } from "./quick-add";
 import { ShopImage } from "./shop-image";
 
 type ProductCardProps = {
@@ -19,8 +19,7 @@ type ProductCardProps = {
 
 /**
  * Ana sayfa ürün kartı (PAGES-SPEC H4, wf-02a): görsel 2:3 · hemen altında tam genişlik beyaz
- * "SEPETE EKLE" · marka · ad · yıldız + sayı · `[rozet] eski yeni`.
- * Faz 8'e kadar düğme PDP'ye gider (hızlı beden seçici Faz 8'de).
+ * "SEPETE EKLE" (hızlı beden seçici, `QuickAdd`) · marka · ad · yıldız + sayı · `[rozet] eski yeni`.
  */
 export function ProductCard({ product, priority = false, compact = false, className }: ProductCardProps) {
   const href = `/urun/${product.slug}`;
@@ -47,16 +46,7 @@ export function ProductCard({ product, priority = false, compact = false, classN
         ) : null}
       </Link>
 
-      {compact ? null : (
-        <ButtonLink
-          variant="overlay"
-          href={href}
-          className="mt-px"
-          aria-label={`Sepete ekle: ${product.name}`}
-        >
-          SEPETE EKLE
-        </ButtonLink>
-      )}
+      {compact ? null : <QuickAdd product={product} />}
 
       <div className="mt-3 flex flex-col gap-1">
         <p className="text-base font-bold">{siteConfig.name}</p>

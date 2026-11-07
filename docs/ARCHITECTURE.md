@@ -24,7 +24,7 @@ src/
     (checkout)/        sade layout (header/footer yok)
       odeme · odeme/hata · siparis/[no]/tesekkurler
     (admin)/yonetim/…  korumalı
-    api/               auth/[...all] · payments/iyzico/callback · payments/iyzico/webhook · products
+    api/               auth/[...all] · payments/iyzico/callback · payments/iyzico/webhook · products · cart/price · varyantlar
     styleguide/        geliştirme ortamı için bileşen vitrini
   components/  ui · shop · layout · admin
   config/      site.ts · navigation.ts · shipping.ts
@@ -37,8 +37,8 @@ proxy.ts       (Next 16; yönetim/hesap rota koruması — hafif kontroller)
 
 ## 4. Veri akışları
 **Sepet**
-1. İstemci: `useCart` (Zustand, `persist`) → `{variantId, qty}` listesi.
-2. Çekmece/sepet açılışında `POST /api/cart/price` (ya da server action): `variantId`'leri DB'den okur, güncel ad/görsel/fiyat/stok döner; tutarsızlık varsa satır uyarısı.
+1. İstemci: `useCart` (Zustand, `persist` `cart-v1`, sürüm 2, `sanitizeLines`) → `{variantId, qty, upsellOf?, seenPriceMinor?}` listesi. Çapraz satış satırı `upsellOf` ile ana varyanta bağlıdır (ana silinince gider). Fiyat/stok localStorage'da TUTULMAZ.
+2. Çekmece açılışında ve `/sepet`'te `POST /api/cart/price` (`src/server/cart.ts` → saf `lib/cart-pricing.ts`): `variantId`'leri DB'den okur, güncel ad/görsel/fiyat/stok/çapraz satış indirimi döner (indirim yalnız ana ürünün `upsellProductId` ilişkisi doğruysa). Adet stoğa kırpılır, tükenen satır toplamdan çıkar ve ödeme adımı kapanır, yayında olmayan satır silinir; `seenPriceMinor` yalnız "fiyat güncellendi" uyarısı için. Hızlı ekle paneli bedenleri `GET /api/varyantlar?slug=`'tan alır. Ödeme öncesi (Faz 10) sunucu yine DB'den yeniden hesaplar.
 3. Girişli kullanıcı: sepet localStorage'da kalır, giriş sonrası birleştirme yok (MVP). İstenirse `Cart` tablosu sonra.
 
 **Ödeme (iyzico Checkout Form)**
