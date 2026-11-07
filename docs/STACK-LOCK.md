@@ -27,7 +27,7 @@ bu tabloya satır eklenir. `.npmrc` içinde `save-exact=true` bulunur.
 | zod | 4.6.7 | |
 | zustand | 5.1.0 | sepet istemci durumu |
 | react-hook-form + @hookform/resolvers | 7.91.0 + 7.0.3 | resolvers peer: zod ^3.25 \|\| ^4 ✓ |
-| embla-carousel-react | 8.6.0 | hero / yorum / ürün carousel |
+| embla-carousel-react | 8.6.0 | hero / yorum / ürün carousel. Faz 5'te kuruldu (`--save-exact`; peer react ^19 ✓). Autoplay eklentisi YOK → hero otomatik oynatma kendi `setInterval`'imizle |
 | lucide-react | 1.70.0 | ikonlar (referans ikonlara en yakın set) |
 | clsx · tailwind-merge · class-variance-authority | 2.1.1 · 3.7.0 · 0.7.1 | `cn()` + varyantlar |
 | iyzipay | 2.0.71 | resmi iyzico Node istemcisi |

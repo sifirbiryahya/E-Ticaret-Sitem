@@ -100,6 +100,21 @@ export type ReviewDTO = {
   createdAt: string;
 };
 
+/** Ana sayfa yorum kartı: ad zaten kısaltılmış ("Yasemin A."). */
+export type HomeReviewDTO = {
+  id: string;
+  authorName: string;
+  rating: number;
+  body: string;
+  imageUrl: string | null;
+  isVerifiedPurchase: boolean;
+};
+
+export type ReviewSummaryDTO = {
+  ratingAvg: number | null;
+  total: number;
+};
+
 export type ReviewsPageDTO = {
   items: ReviewDTO[];
   page: number;

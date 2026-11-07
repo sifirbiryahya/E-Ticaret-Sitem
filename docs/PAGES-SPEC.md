@@ -35,7 +35,7 @@ Rotalar Türkçe slug kullanır (SEO + referansla uyum).
 - **H2 Hero slider:** tam genişlik, oran ≈ 2.2:1 (1138×518), otomatik oynat (6 sn), sol/sağ kare siyah ok butonları (50×50, kenardan 35 px), altta beyaz noktalar (aktif = koyu uzun hap). Her slayt: görsel + bağlantı. Embla.
 - **H3 Promosyon şeridi:** hero'nun hemen altında ikinci beyaz marquee (`siteConfig.promoMarquee`), 32 px.
 - **H4 Ürün carousel:** 4'lü satır (kart 260 px, boşluk 25, kenar 12); kartta görsel (2:3) + hemen altında tam genişlik beyaz "SEPETE EKLE" (42 px) (beden seçtirmek için hızlı seçici açar — ref'te yalnızca düğme var), marka, ad, yıldız + değerlendirme sayısı, `[%rozet] ~~eski~~ yeni`. Kaynak: `isFeatured` ürünler.
-- **H5 Yorumlar "Savaşçıların Tercihi":** başlık + hap (ortalama puan "4.8" + yıldızlar); 3'lü carousel; kart: ad (A. kısaltması), yıldız, "✓ Satın aldı", yorum görseli, 3 satır metin; ok + nokta sayfalama. Kaynak: onaylı yorumlar.
+- **H5 Yorumlar "Savaşçıların Tercihi":** başlık + hap (ortalama puan "4.8" + yıldızlar); 3'lü carousel; kart: ad (A. kısaltması), yıldız, "✓ Satın aldı", yorum görseli, 2 satır metin + ellipsis (ekran görüntüsü kazandı, REFERENCE-NOTES C1); ok + nokta sayfalama. Kaynak: onaylı yorumlar.
 - **H6 Marka hikâyesi:** ortalı büyük harf başlık + 6–8 satır ortalı kalın paragraf (dar, ≈ 60% genişlik). `siteConfig.story`.
 - **H7 Koleksiyon ızgarası:** 3 sütun × N satır, boşluk 10 px, kenar 5 px, karo 3:4 (≈ 375×500); arka plan görseli + ortada wordmark + altta alt-ortada yapışık koyu "SATIN AL" çubuğu (195×38) → `/koleksiyon/[slug]`.
 - **H8** Footer.

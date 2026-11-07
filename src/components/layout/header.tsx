@@ -13,7 +13,7 @@ import { MobileMenu } from "./mobile-menu";
 export function Header() {
   return (
     <header className="sticky top-0 z-(--z-header) h-header-mobile border-b border-header-line bg-header lg:h-header">
-      <div className="relative flex h-full items-center px-2 lg:px-4 lg:pr-2 wide:px-header-gutter">
+      <div className="relative flex h-full items-center overflow-x-clip px-2 lg:px-4 lg:pr-2 wide:px-header-gutter">
         <MobileMenu items={navigation} />
         <Logo
           priority

@@ -91,7 +91,7 @@ Boyutlar ±1 px tahmindir; `design-extractor` ile kesinleştir.
   görsel kutusu ≈ 201×204 (≈ 1:1), poster `object-fit: contain` ile ortalanır (≈ 137×204); satır adımı ≈ 360 px.
   *Wide düzeni (TAKI):* 12 px kenar, 265 px sütun, 24 px boşluk, görsel 2:3 tam kaplama (265×398).
 - **Ana sayfa ürün satırı:** 4 sütun × 260 px, sütun boşluğu 25 px, kenar 12 px (1138 px'te ölçüldü).
-- **Ana sayfa koleksiyon karoları:** 3 sütun × ≈ 375 px, boşluk 10 px, kenar 5 px, oran 3:4 (≈ 375×500).
+- **Ana sayfa koleksiyon karoları:** 3 sütun × ≈ 375 px, boşluk 10 px (yatay) · 32 px (dikey), kenar 5 px, oran ≈ 4:5 (≈ 375×468, satır adımı 500).
 - **Köşe yarıçapı:** butonlar, girdiler, beden çipleri, rozetler, ürün kartları **0 px (keskin)**.
   Yuvarlak olanlar: puan hapı (pill), "Google ile giriş" (pill), yorum kartı **14 px** (görsel 10 px), çapraz satış dış kutusu 4 px / iç kart 8 px,
   hero ok butonları ≈ 6 px, yorum carousel ok butonları (44 px daire), anahtar (pill), daire logo (giriş sayfası).
@@ -107,6 +107,10 @@ Boyutlar ±1 px tahmindir; `design-extractor` ile kesinleştir.
   `--container-mega 164` (mega panel min-genişlik) · `--container-menu 82%` (mobil menü çekmecesi) · `--text-16` (nav, <1440) ·
   yazı boyutları `--text-11/13/15/16/17/28/32` (`text-13` …) · hareket `--animate-marquee/drawer-in/fade-in` ·
   z-sırası `--z-header 40 · mega 50 · scrim 60 · drawer 70 · modal 80 · toast 90` (`z-(--z-drawer)`).
+- **Faz 5 token'ları (ana sayfa):** `--spacing-card-gap 25` (ürün satırı; kart genişliği `(100% − 3·25) / 4` → 1138 px'te ≈ 260) · `--container-review-card 340` · `rating-pill 220` · `tile-btn 195` · `story 500` ·
+  `--spacing-rating-pill 54` · `review-img 140` · `tile-btn 38` · `hero-edge 35` (hero ok butonlarının kenar boşluğu) · `reviews-top 71` (puan hapı → kartlar) · `reviews-nav 60` (kartlar → oklar) · `--container-trust 840` (güven satırı).
+  **Tuzak:** Tailwind `w-*`/`h-*` `--spacing-*` okur; 195/220 px gibi genişlikler `--container-*` altındadır → `w-(--container-tile-btn)` yaz (`max-w-*` doğrudan çalışır).
+  **Karo oranı (Faz 5 visual-qa):** ref 1138 px'te karo ≈ 375×468 (≈ 4:5), satır boşluğu 32 px (adım 500) → `aspect-4/5` + `gap-y-8`; önceki "3:4" ekran görüntüsüyle düzeltildi.
 
 ## 4. Bileşen anatomisi
 **Buton — PDP birincil:** tam genişlik, yükseklik ≈ 54 px, metin ortalı **16 px/800** BÜYÜK HARF

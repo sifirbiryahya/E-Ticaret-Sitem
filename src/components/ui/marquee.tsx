@@ -4,6 +4,8 @@ type MarqueeProps = {
   items: readonly string[];
   /** Bir grubun içinde listenin kaç kez tekrarlanacağı (dar listede şeridin boşalmaması için). */
   repeat?: number;
+  /** Maddeler arası "•" ayırıcı. Ana sayfa referansında ayırıcı yok (aynı cümle boşlukla tekrarlanır). */
+  separator?: boolean;
   className?: string;
 };
 
@@ -12,7 +14,7 @@ type MarqueeProps = {
  * İki özdeş grup + `translateX(-50%)` → kesintisiz döngü. Hover'da duraklar;
  * `prefers-reduced-motion`'da animasyon yoktur. Ekran okuyucu metni bir kez okur.
  */
-export function Marquee({ items, repeat = 4, className }: MarqueeProps) {
+export function Marquee({ items, repeat = 4, separator = true, className }: MarqueeProps) {
   const group = Array.from({ length: repeat }, () => items).flat();
   return (
     <div
@@ -30,8 +32,8 @@ export function Marquee({ items, repeat = 4, className }: MarqueeProps) {
                 key={`${text}-${i}`}
                 className="flex shrink-0 items-center text-base font-medium whitespace-nowrap uppercase"
               >
-                <span className="px-6">{text}</span>
-                <span>•</span>
+                <span className="px-4">{text}</span>
+                {separator ? <span>•</span> : null}
               </li>
             ))}
           </ul>

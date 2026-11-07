@@ -1,32 +1,79 @@
-// Geçici Faz 1 sayfası: kurulum doğrulaması. Faz 5'te ana sayfa ile değiştirilir.
-const swatches = [
-  { name: "bg", className: "bg-bg border border-fg" },
-  { name: "header", className: "bg-header border border-fg" },
-  { name: "fg", className: "bg-fg" },
-  { name: "fg-muted", className: "bg-fg-muted" },
-  { name: "star", className: "bg-star" },
-  { name: "danger", className: "bg-danger" },
-  { name: "surface-2", className: "bg-surface-2 border border-surface-line" },
-  { name: "pill", className: "bg-pill" },
-  { name: "accent", className: "bg-accent" },
-  { name: "accent-dark", className: "bg-accent-dark" },
-] as const;
+import { CollectionGrid } from "@/components/shop/collection-grid";
+import { HeroSlider } from "@/components/shop/hero-slider";
+import { ProductCard } from "@/components/shop/product-card";
+import { ProductCarousel } from "@/components/shop/product-carousel";
+import { ReviewSection } from "@/components/shop/review-section";
+import { StorySection } from "@/components/shop/story-section";
+import { TrustRow } from "@/components/shop/trust-row";
+import { Container } from "@/components/ui/container";
+import { Marquee } from "@/components/ui/marquee";
+import { siteConfig } from "@/config/site";
+import { getEnv } from "@/lib/env";
+import { getCollections } from "@/server/collections";
+import { getHomeReviews, getReviewSummary } from "@/server/home";
+import { getFeatured } from "@/server/products";
 
-export default function HomePage() {
+// ISR (docs/ARCHITECTURE.md §1): ürün/stok değişince ilgili aksiyonlar `revalidatePath("/")` çağırır.
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const [featured, collections, reviews, summary] = await Promise.all([
+    getFeatured(8),
+    getCollections(),
+    getHomeReviews(12),
+    getReviewSummary(),
+  ]);
+
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: siteConfig.name,
+    url: getEnv().NEXT_PUBLIC_SITE_URL,
+    logo: new URL(siteConfig.logo.light, getEnv().NEXT_PUBLIC_SITE_URL).toString(),
+  };
+
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-content flex-col gap-8 px-4 py-16">
-      <h1 className="text-32 font-medium">Kurulum tamam</h1>
-      <p className="text-fg-muted">
-        Poppins · ş ğ İ ı Ş Ğ ı İ · çöğüşİ · ₺ 1,249.00
-      </p>
-      <ul className="flex flex-wrap gap-4">
-        {swatches.map(({ name, className }) => (
-          <li key={name} className="flex flex-col items-center gap-2">
-            <span className={`block size-16 ${className}`} aria-hidden="true" />
-            <span className="text-xs text-fg-muted">{name}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <h1 className="sr-only">{siteConfig.name}</h1>
+
+      {/* H1 duyuru şeridi · H2 hero · H3 promosyon şeridi (yalnız ana sayfada) */}
+      {siteConfig.announcements.length > 0 ? (
+        <Marquee items={siteConfig.announcements} separator={false} />
+      ) : null}
+      <HeroSlider slides={siteConfig.heroSlides} />
+      {siteConfig.promoMarquee.length > 0 ? (
+        <Marquee items={siteConfig.promoMarquee} separator={false} />
+      ) : null}
+
+      {/* H4 ürün carousel */}
+      {featured.length > 0 ? (
+        <section aria-labelledby="one-cikanlar-baslik" className="pt-11 pb-24">
+          <h2 id="one-cikanlar-baslik" className="sr-only">
+            {siteConfig.featuredTitle}
+          </h2>
+          <Container variant="wide" className="sm:px-3">
+            <ProductCarousel label="Öne çıkan ürünler">
+              {featured.map((product, index) => (
+                <ProductCard key={product.id} product={product} priority={index < 4} />
+              ))}
+            </ProductCarousel>
+          </Container>
+        </section>
+      ) : null}
+
+      {/* H5 yorumlar · H6 hikâye · H7 koleksiyonlar · güven satırı */}
+      <ReviewSection reviews={reviews} summary={summary} />
+      <StorySection />
+      <CollectionGrid collections={collections} />
+      <TrustRow />
+
+      <script
+        type="application/ld+json"
+        // JSON.stringify çıktısı; "<" kaçırılarak </script> enjeksiyonu önlenir.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+    </>
   );
 }

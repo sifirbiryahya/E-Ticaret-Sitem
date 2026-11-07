@@ -83,6 +83,20 @@
   --container-mega: 164px;
   --container-menu: 82%;
 
+  /* ── Faz 5: ana sayfa ölçüleri (wf-02a/02b) ── */
+  --spacing-card-gap: 25px;
+  --container-review-card: 340px;
+  --container-rating-pill: 220px;
+  --container-tile-btn: 195px;
+  --container-story: 500px;
+  --spacing-rating-pill: 54px;
+  --spacing-review-img: 140px;
+  --spacing-tile-btn: 38px;
+  --spacing-hero-edge: 35px;
+  --spacing-reviews-top: 71px;
+  --spacing-reviews-nav: 60px;
+  --container-trust: 840px;
+
   /* ── Faz 2: yazı boyutları (Tailwind ölçeğinde olmayanlar) ── */
   --text-11: 11px;
   --text-13: 13px;
