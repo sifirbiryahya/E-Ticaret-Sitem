@@ -102,7 +102,10 @@ Boyutlar ±1 px tahmindir; `design-extractor` ile kesinleştir.
 - **Faz 2 token'ları (`globals.css`):** `--color-scrim` (rgb 0 0 0 / .2, çekmece örtüsü) ·
   ölçüler `--spacing-badge 38` · `chip 50` · `chip-wide 60` · `btn-pdp 54` · `btn-overlay 42` · `btn-drawer 48` · `field-co 56` · `strip 32` · `hit 44` · `hero-arrow 50` · yazı aralığı `--tracking-btn .02em` ·
   `--container-content 1483` (`max-w-content`) · `--container-drawer 410` (`max-w-drawer`) ·
-  yazı boyutları `--text-11/13/15/17/28/32` (`text-13` …) · hareket `--animate-marquee/drawer-in/fade-in` ·
+  **Faz 3:** `--spacing-header 80` · `header-mobile 64` · `--spacing-header-gutter` (`clamp(64px, 32.15vw − 399px, 218px)`, yalnız `wide` header kenarı) ·
+  `--spacing-nav-gap` (`clamp(0, 19.2vw − 258px, 110px)`, sağ nav ↔ ikonlar) · `--container-footer-col 210` / `-wide 275` (footer sütun adımı: lg / ≥1440) ·
+  `--container-mega 164` (mega panel min-genişlik) · `--container-menu 82%` (mobil menü çekmecesi) · `--text-16` (nav, <1440) ·
+  yazı boyutları `--text-11/13/15/16/17/28/32` (`text-13` …) · hareket `--animate-marquee/drawer-in/fade-in` ·
   z-sırası `--z-header 40 · mega 50 · scrim 60 · drawer 70 · modal 80 · toast 90` (`z-(--z-drawer)`).
 
 ## 4. Bileşen anatomisi
@@ -110,7 +113,7 @@ Boyutlar ±1 px tahmindir; `design-extractor` ile kesinleştir.
 (Faz 2 visual-qa: referansta "HEMEN AL" metni ≈ 86 px geniş → 14 px değil 16 px; ekran görüntüsü kazanır),
 zemin accent (HEMEN AL) ya da koyu accent (SEPETE EKLE). Hover: %8 aydınlat. Disabled: opacity .4.
 **Buton — metin CTA:** zemin yok, "ALIŞVERİŞİ TAMAMLA ›" (kalın, büyük harf + chevron).
-**Buton — çekmece:** tam genişlik, 48 px, zemin `--color-drawer-fg`, beyaz metin.
+**Buton — çekmece:** tam genişlik, 48 px, etiket **16 px/800** (Faz 3 visual-qa: ref "ALIŞVERİŞE BAŞLA" ≈ 155 px geniş; çekmece başlığı da 20 px/700), zemin `--color-drawer-fg`, beyaz metin.
 **Buton — kart üstü "SEPETE EKLE" (ana sayfa):** görselin hemen altında (1 px boşlukla) kart genişliğinde (260 px), beyaz zemin,
 siyah 13 px/700 BÜYÜK HARF metin, yükseklik ≈ 42 px.
 **Beden çipi (PDP):** 50×50 px (uzun etiketlerde 60×50), boşluk 8 px; mevcut beden: 1 px beyaz çerçeve + beyaz metin. Referansta tek mevcut beden (XS) çerçevesiz, kalın beyaz metinle görünür

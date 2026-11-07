@@ -25,7 +25,7 @@ export const buttonVariants = cva(
           "h-btn-pdp w-full bg-accent-dark text-base font-extrabold tracking-btn text-fg uppercase",
         /** Çekmece: siyah, tam genişlik. */
         drawer:
-          "h-btn-drawer w-full bg-drawer-fg text-sm font-bold tracking-btn text-drawer-bg uppercase",
+          "h-btn-drawer w-full bg-drawer-fg text-base font-extrabold tracking-btn text-drawer-bg uppercase",
         /** "ALIŞVERİŞİ TAMAMLA ›": zemin yok. */
         "cta-text":
           "text-sm font-extrabold tracking-btn text-current uppercase hover:brightness-100 hover:underline",

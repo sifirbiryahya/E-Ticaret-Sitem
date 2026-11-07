@@ -14,8 +14,8 @@ const swatches = [
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-[1483px] flex-col gap-8 px-4 py-16">
-      <h1 className="text-[32px] font-medium">Kurulum tamam</h1>
+    <div className="mx-auto flex min-h-[60vh] max-w-content flex-col gap-8 px-4 py-16">
+      <h1 className="text-32 font-medium">Kurulum tamam</h1>
       <p className="text-fg-muted">
         Poppins · ş ğ İ ı Ş Ğ ı İ · çöğüşİ · ₺ 1,249.00
       </p>
@@ -27,6 +27,6 @@ export default function HomePage() {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

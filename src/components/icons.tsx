@@ -14,12 +14,14 @@ import {
   EyeOff,
   Info,
   LoaderCircle,
+  Menu,
   Minus,
   Plus,
   Search,
   ShieldCheck,
   Star,
   ShoppingBag,
+  ShoppingCart,
   Trash2,
   Truck,
   User,
@@ -32,6 +34,8 @@ export const iconMap = {
   search: Search,
   user: User,
   bag: ShoppingBag,
+  cart: ShoppingCart, // boş çekmece (ref 09)
+  menu: Menu, // hamburger (REF-YOK)
   trash: Trash2,
   close: X,
   "chevron-down": ChevronDown, // ▾
@@ -132,6 +136,24 @@ export function CartBagIcon({
   );
 }
 
+/** Dolu (solid) sepet — boş sepet çekmecesi (ref 09, ≈150×134). Özel çizim, `currentColor`. */
+export function CartFilledIcon({ className, title, ...rest }: SvgProps) {
+  return (
+    <svg
+      viewBox="0 0 150 134"
+      fill="currentColor"
+      className={cn("shrink-0", className)}
+      {...a11yProps(title)}
+      {...rest}
+    >
+      <path d="M0 9a9 9 0 0 1 9-9h22a8 8 0 0 1 8 6.5L41 17h101a8 8 0 0 1 7.8 9.8l-10 52a12 12 0 0 1-11.8 9.7H62.5a12 12 0 0 1-11.8-9.8L32.6 17.5H9A9 9 0 0 1 0 9Z" />
+      <rect x="44" y="92" width="86" height="14" rx="7" />
+      <circle cx="56" cy="118" r="16" />
+      <circle cx="122" cy="118" r="16" />
+    </svg>
+  );
+}
+
 /* ── Ödeme yöntemi işaretleri: basit tek renkli (currentColor), logo taklidi değil ── */
 
 function CardFrame({
@@ -178,8 +200,22 @@ export function VisaIcon(props: SvgProps) {
 export function MastercardIcon(props: SvgProps) {
   return (
     <CardFrame {...props}>
-      <circle cx="19" cy="15" r="8" fill="currentColor" fillOpacity="0.55" stroke="none" />
-      <circle cx="29" cy="15" r="8" fill="currentColor" fillOpacity="0.55" stroke="none" />
+      <circle
+        cx="19"
+        cy="15"
+        r="8"
+        fill="currentColor"
+        fillOpacity="0.55"
+        stroke="none"
+      />
+      <circle
+        cx="29"
+        cy="15"
+        r="8"
+        fill="currentColor"
+        fillOpacity="0.55"
+        stroke="none"
+      />
     </CardFrame>
   );
 }
@@ -188,7 +224,14 @@ export function MaestroIcon(props: SvgProps) {
   return (
     <CardFrame {...props}>
       <circle cx="19" cy="15" r="8" strokeWidth={2} />
-      <circle cx="29" cy="15" r="8" fill="currentColor" fillOpacity="0.35" strokeWidth={2} />
+      <circle
+        cx="29"
+        cy="15"
+        r="8"
+        fill="currentColor"
+        fillOpacity="0.35"
+        strokeWidth={2}
+      />
     </CardFrame>
   );
 }

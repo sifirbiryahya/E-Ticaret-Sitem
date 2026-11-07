@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { IconButton } from "./icon-button";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -23,7 +29,14 @@ type DrawerProps = {
  * burada ayrıca body scroll kilidi ve örtüye tıklayınca kapatma eklenir.
  * Açık yüzeydir (`data-surface="light"` → koyu odak halkası).
  */
-export function Drawer({ open, onClose, title, children, footer, className }: DrawerProps) {
+export function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  className,
+}: DrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -66,13 +79,13 @@ export function Drawer({ open, onClose, title, children, footer, className }: Dr
       onClick={onBackdropClick}
       className={cn(
         "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-full border-0 bg-drawer-bg p-0 text-drawer-fg sm:max-w-drawer",
-        "open:animate-drawer-in backdrop:animate-fade-in backdrop:bg-scrim",
+        "backdrop:animate-fade-in backdrop:bg-scrim open:animate-drawer-in",
         className,
       )}
     >
       <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between px-4 pt-4 pb-2">
-          <h2 id={titleId} className="text-lg font-bold">
+        <header className="mx-4 flex items-center justify-between border-b border-drawer-line pt-4 pb-1">
+          <h2 id={titleId} className="text-xl font-bold">
             {title}
           </h2>
           <IconButton aria-label="Kapat" onClick={onClose}>

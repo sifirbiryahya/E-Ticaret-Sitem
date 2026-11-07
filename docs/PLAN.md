@@ -8,7 +8,7 @@ Kural: bir faz ✅ olmadan sonrakine geçilmez. Her faz kendi `prompts/phase-NN.
 | 0 | Hazırlık ve göz alıştırma | Ortam, MCP, `docs/REFERENCE-NOTES.md` | design-extractor | ✅ |
 | 1 | İskelet + sürüm kilidi + token'lar | Çalışan boş Next 16 uygulaması, tema, font, `npm run check` | ui-builder | ✅ |
 | 2 | Tasarım sistemi bileşenleri | `/styleguide` sayfası, tüm temel bileşenler | ui-builder | ✅ |
-| 3 | Global yerleşim | Header (3 varyant), mega menü, mobil menü, footer | ui-builder | ⬜ |
+| 3 | Global yerleşim | Header (3 varyant), mega menü, mobil menü, footer | ui-builder | ✅ |
 | 4 | Veri katmanı | Prisma 7 şema, migrasyon, seed, repository, para/fiyat testleri | backend-engineer | ⬜ |
 | 5 | Ana sayfa | Beyaz kayan şeritler, hero, ürün carousel, yorumlar, hikâye, koleksiyon ızgarası | ui-builder | ⬜ |
 | 6 | Listeleme + filtre + arama | Koleksiyon/kategori sayfaları, facet filtre, sonsuz kaydırma, arama | ui-builder + backend-engineer | ⬜ |
@@ -49,3 +49,7 @@ favoriler/istek listesi · stok bildirimi · mobil uygulama.
 - Tuzak: `tailwind-merge` özel `text-NN` boyutlarını renk sanıp siliyordu → `cn()` `extendTailwindMerge` ile düzeltildi (`utils.test.ts`). Yeni `--text-N` token'ı eklenirse `src/lib/utils.ts` listesine de eklenmeli. Native `<dialog>` modal'ı UA `inset:0` verir → Drawer'da `left-auto` şart.
 - visual-qa (styleguide ↔ wf-10 + dilimler): P0 yok; P1 4 kalem kapatıldı. Bilinçli sapma: PDP buton etiketi 14 → 16 px/800 (referansta ≈ 86 px genişlik; DS güncellendi), UnderlineInput 32 px (referans yoğunluğu). Açık P2: checkbox radius 4 (ref ≈ 6), eski fiyat ağırlığı 400 (ref ≈ 500), çekmece demosunda "Ödeme adımına git" ikonu yok (Faz 8'de eklenecek).
 - Her varyant kendi yüzeyinde sınanır (overlay/outline-pill/chip/rozet koyuda; drawer/checkout/select/switch açıkta); açık yüzeyde odak halkası `data-surface="light"` ile koyulaşır.
+- **Faz 3 (2026-11-07):** `(shop)` route grubu + `src/components/layout` (Header, MegaMenu, MobileMenu, HeaderActions, Footer, Logo); `navigation.ts` G3 ağacı (yer tutucu etiket/alt öğe) + `footerColumns`; tek DOM header: ≥1440 logo ortada/bölünmüş nav, 1024–1439 logo solda, <1024 hamburger (64 px). Yeni bağımlılık yok; `npm run check`, `build` ve `e2e/layout.spec.ts` (3 proje, 15 test) yeşil.
+- Yeni token'lar (`DESIGN-SYSTEM.md` §3): `--spacing-header(-mobile/-gutter)`, `--spacing-nav-gap`, `--container-footer-col(-wide)`, `--container-mega/menu`, `--text-16`, `--animate-menu-in`. Mega menü "disclosure" deseni: hover-intent 150 ms, Enter/Space, Esc (odak tetikleyiciye döner), ↑↓, →/← alt panel. Mobil menü ve boş sepet çekmecesi gövdesi REF-YOK/türetildi; çekmece başlığı 20 px, `drawer` buton etiketi 16/800 (ref 09 ölçümü).
+- visual-qa: P0 yok; P1'ler (nav/ikon hizası, sağ nav boşluğu, footer ızgarası, başlık→link aralığı, dolu sepet ikonu, buton etiketi, çekmece dikey düzeni) kapatıldı. Açık P2: Instagram ikonu (`siteConfig.social.instagram` boş → render edilmez), ödeme ikonları tek renkli (Faz 2 kararı), mega panel genişliği 188 (ref ≈170), mobil menü açıkken header ikonlarının kenarda görünmesi, nav öğe aralığı ±5 px.
+- Tuzak: sayfa taşıyınca eski `.next/dev/types` `tsc`'yi kırar → `next dev` çalıştırınca yenilenir (ya da `.next/dev/types` sil). Kullanıcı ikonu `/giris`'e gider (Faz 9'a kadar 404); arama ikonu inert (Faz 6).

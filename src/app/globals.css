@@ -71,10 +71,23 @@
   --container-content: 1483px;
   --container-drawer: 410px;
 
+  /* ── Faz 3: header / mega menü / mobil menü ──
+   * Gutter: 1440 px'te ≈ 64, 1919 px'te ≈ 218 (wf-01) → doğrusal, uçlarda sabit. */
+  --spacing-header: 80px;
+  --spacing-header-mobile: 64px;
+  --spacing-header-gutter: clamp(64px, calc(32.15vw - 399px), 218px);
+  /* Sağ nav grubu ile ikonlar arası boşluk: 1440'ta ≈ 18, 1919'da ≈ 110 (wf-01 / ref 08). */
+  --spacing-nav-gap: clamp(0px, calc(19.2vw - 258px), 110px);
+  --container-footer-col: 210px;
+  --container-footer-col-wide: 275px;
+  --container-mega: 164px;
+  --container-menu: 82%;
+
   /* ── Faz 2: yazı boyutları (Tailwind ölçeğinde olmayanlar) ── */
   --text-11: 11px;
   --text-13: 13px;
   --text-15: 15px;
+  --text-16: 16px;
   --text-17: 17px;
   --text-28: 28px;
   --text-32: 32px;
@@ -84,6 +97,16 @@
   --animate-marquee: marquee 30s linear infinite;
   --animate-drawer-in: drawer-in 250ms ease-out;
   --animate-fade-in: fade-in 250ms ease-out;
+  --animate-menu-in: menu-in 250ms ease-out;
+
+  @keyframes menu-in {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
 
   @keyframes marquee {
     from {
