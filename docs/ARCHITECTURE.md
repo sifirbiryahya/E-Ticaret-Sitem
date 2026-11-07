@@ -1,0 +1,90 @@
+# ARCHITECTURE
+
+## 1. Genel yaklaşım
+Tek Next.js 16 uygulaması (modüler monolit): vitrin + hesap + ödeme + yönetim paneli.
+Veri: PostgreSQL (Prisma 7). Kimlik: Better Auth. Ödeme: iyzico Checkout Form. Görsel: S3 uyumlu depolama (Cloudflare R2 önerilir).
+Karar ilkesi: önce basitlik; ölçek ihtiyacı doğunca ayrıştır.
+
+## 2. Render ve önbellek
+| Sayfa | Strateji |
+|---|---|
+| Ana sayfa, koleksiyon/kategori, PDP | Server Component + ISR (`export const revalidate = 300`); ürün/stok değişince `revalidateTag` / `revalidatePath` |
+| Listeleme sonsuz kaydırma | `/api/products` (route handler) ya da server action, imleç (cursor) tabanlı sayfalama |
+| Sepet, çekmece | İstemci (Zustand + localStorage); fiyat/stok doğrulaması sunucuda |
+| Hesap, ödeme, yönetim | Dinamik (`cookies()`), önbelleksiz |
+`cacheComponents` / `use cache` KAPALI kalır (yeni model; sürüm riski). Gerekirse Context7 ile Next 16.4 dokümanına bak.
+
+## 3. Klasör yapısı
+```
+src/
+  app/
+    (shop)/            layout: header + footer (kayan şeritler yalnız ana sayfada)
+      page.tsx · koleksiyon/[slug] · kategori/[...slug] · urun/[slug] · sepet · ara
+      giris · uye-ol · hesabim/…
+    (checkout)/        sade layout (header/footer yok)
+      odeme · odeme/hata · siparis/[no]/tesekkurler
+    (admin)/yonetim/…  korumalı
+    api/               auth/[...all] · payments/iyzico/callback · payments/iyzico/webhook · products
+    styleguide/        geliştirme ortamı için bileşen vitrini
+  components/  ui · shop · layout · admin
+  config/      site.ts · navigation.ts · shipping.ts
+  lib/         money.ts · cart.ts · pricing.ts · validators/ · auth.ts · auth-client.ts · env.ts · payments/iyzico.ts
+  server/      products.ts · orders.ts · reviews.ts · search.ts  ("server-only")
+  generated/   prisma istemcisi (Prisma 7 çıktısı)
+prisma/        schema.prisma · seed.ts · migrations/
+proxy.ts       (Next 16; yönetim/hesap rota koruması — hafif kontroller)
+```
+
+## 4. Veri akışları
+**Sepet**
+1. İstemci: `useCart` (Zustand, `persist`) → `{variantId, qty}` listesi.
+2. Çekmece/sepet açılışında `POST /api/cart/price` (ya da server action): `variantId`'leri DB'den okur, güncel ad/görsel/fiyat/stok döner; tutarsızlık varsa satır uyarısı.
+3. Girişli kullanıcı: sepet localStorage'da kalır, giriş sonrası birleştirme yok (MVP). İstenirse `Cart` tablosu sonra.
+
+**Ödeme (iyzico Checkout Form)**
+1. `/odeme` adım 1–2: adres + kargo istemci formu → `createCheckoutSession` server action.
+2. Sunucu: sepeti DB'den yeniden fiyatlar (kupon, kargo dahil) → `Order(PENDING_PAYMENT)` + `OrderItem` snapshot oluşturur → iyzico `checkoutFormInitialize` (conversationId = sipariş no, basketItems, buyer, adresler, `callbackUrl`) → `token` kaydedilir → form içeriği/URL döner.
+3. İstemci iyzico formunu gösterir (3D Secure zorunlu).
+4. iyzico `callbackUrl`'e POST eder (token) → sunucu `checkoutForm.retrieve(token)` ile sonucu sorgular; **doğrula:** `status=success`, `paymentStatus=SUCCESS`, `conversationId`/`basketId` eşleşmesi, `paidPrice == order.totalMinor/100`.
+5. Başarılıysa tek DB işleminde: `Order=PAID`, stok düş (`UPDATE … WHERE stock >= qty`, aksi halde iade akışı), `Payment` kaydı. İdempotent (aynı token ikinci kez gelirse no-op). → `/siparis/[no]/tesekkurler`.
+6. Webhook (`/api/payments/iyzico/webhook`) yedek bildirim; imza/doğrulama dokümana göre; aynı idempotent fonksiyonu çağırır.
+7. Yerelde callback için herkese açık HTTPS gerekir → geçici tünel (cloudflared/ngrok). Sandbox anahtarları ile geliştir; canlı anahtarlar yalnızca prod ortamında.
+
+**Kimlik (Better Auth)**
+E-posta/şifre (e-posta doğrulamalı) + Google OAuth. Oturum çerezi `httpOnly`, `secure`, `sameSite=lax`. Prisma adapter. `app/api/auth/[...all]/route.ts`.
+Rota koruması: `proxy.ts` yalnızca çerez varlığı gibi hafif kontrol; **asıl yetki kontrolü sunucu bileşeni/action içinde** (`requireUser()`, `requireAdmin()`).
+Yönetici: `User.role = "ADMIN"`; ilk yönetici seed ya da env ile.
+
+## 5. Ortam değişkenleri (`src/lib/env.ts` içinde zod ile doğrulanır; `.env.example` güncel tutulur)
+```
+DATABASE_URL=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+IYZIPAY_API_KEY=
+IYZIPAY_SECRET_KEY=
+IYZIPAY_BASE_URL=https://sandbox-api.iyzipay.com
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+S3_ENDPOINT= S3_BUCKET= S3_ACCESS_KEY_ID= S3_SECRET_ACCESS_KEY= S3_PUBLIC_URL=
+RESEND_API_KEY=            # opsiyonel
+```
+
+## 6. Güvenlik temel çizgisi
+- zod doğrulama her sınırda; HTML içerik `sanitize-html` ile temizlenir.
+- Güvenlik başlıkları (`next.config`): CSP (iyzico alan adları dahil), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors`.
+- Oran sınırlama: giriş, kayıt, parola sıfırlama, kupon deneme, checkout oturumu.
+- Para: kuruş `Int`; yuvarlama tek yerde (`pricing.ts`), testli.
+- Admin işlemleri audit log (kim, ne, ne zaman).
+- Loglarda kişisel veri/kart bilgisi yok; hata izleme (Sentry) opsiyonel.
+
+## 7. Test stratejisi
+- Vitest (node): `money`, `pricing` (indirim, çapraz satış, kargo eşiği, yuvarlama), `cart`, validatörler, iyzico yanıt doğrulama fonksiyonları.
+- Playwright e2e: gezinti → sepete ekle → çekmece → ödeme (iyzico sandbox) → sipariş; giriş/çıkış; filtreleme.
+- Görsel: `/visual-diff` + Playwright ekran görüntüsü (1919/1138/413) referansla karşılaştırma raporu.
+- Erişilebilirlik: `@axe-core/playwright` ana sayfa, liste, PDP, sepet, ödeme.
+- CI (GitHub Actions): `npm ci` → `check` → `build` → e2e (opsiyonel).
+
+## 8. Performans bütçesi
+LCP < 2.5 s (4G, orta cihaz) · CLS < 0.1 · INP < 200 ms · ilk yük JS < 180 KB gz (ana sayfa).
+Hero görseli `priority`, diğerleri lazy + blur placeholder; fontlar `next/font` (self-host); Embla/Zustand dışında ağır kütüphane yok.

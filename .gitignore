@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets (keep the example file tracked)
+.env*
+!.env.example
+
+# reference material (read-only, not shipped)
+reference/
+
+# generated code (Prisma 7 client output)
+src/generated/
+
+# QA artifacts (screenshots, diff reports)
+.qa/
+.playwright-mcp/
+
+# tests
+playwright-report/
+test-results/
+
+# AI and Project Management Files (Hide Claude traces)
+.claude/
+CLAUDE.md
+prompts/
+START-HERE.md
+
+# local tooling
+.vercel/
+
+# logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
