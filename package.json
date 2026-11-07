@@ -13,16 +13,26 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test"
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@tailwindcss/postcss": "4.3.5",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "dotenv": "18.0.9",
     "lucide-react": "1.70.0",
     "next": "16.4.5",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "0.0.1",
     "tailwind-merge": "3.7.0",
     "tailwindcss": "4.3.5",
     "zod": "4.6.7",
@@ -38,6 +48,8 @@
     "eslint-config-next": "16.4.5",
     "prettier": "3.9.10",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

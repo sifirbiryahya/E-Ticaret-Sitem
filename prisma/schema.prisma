@@ -1,0 +1,268 @@
+// Veri modeli — docs/DATA-MODEL.md ile eşleşir. Tüm tutarlar kuruş (Int).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum CategoryLayout {
+  SIDEBAR
+  WIDE
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+/// NOT: Better Auth alanları/tabloları (Session, Account, Verification, emailVerified, image …)
+/// Faz 9'da `better-auth` CLI ile eklenecek. Şimdilik uyumlu çekirdek alanlar: id, email, name, role.
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String
+  role      String    @default("CUSTOMER") // CUSTOMER | ADMIN
+  phone     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  addresses Address[]
+  orders    Order[]
+  reviews   Review[]
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String // "Ev", "İş"
+  firstName  String
+  lastName   String
+  line1      String
+  line2      String? // apartman, daire
+  postalCode String
+  city       String // il
+  district   String // ilçe
+  phone      String // +90…
+  isDefault  Boolean @default(false)
+
+  @@index([userId])
+}
+
+model Category {
+  id        String         @id @default(cuid())
+  slug      String         @unique
+  name      String
+  parentId  String?
+  parent    Category?      @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[]     @relation("CategoryTree")
+  layout    CategoryLayout @default(SIDEBAR)
+  sortOrder Int            @default(0)
+  products  Product[]
+
+  @@index([parentId])
+}
+
+model Collection {
+  id        String       @id @default(cuid())
+  slug      String       @unique
+  name      String
+  tileImage String // arka plan görseli
+  wordmark  String? // ortadaki isim görseli
+  accentHex String       @default("#842215")
+  parentId  String? // alt koleksiyon
+  parent    Collection?  @relation("CollectionTree", fields: [parentId], references: [id])
+  children  Collection[] @relation("CollectionTree")
+  sortOrder Int          @default(0)
+  isActive  Boolean      @default(true)
+  products  Product[]
+
+  @@index([parentId])
+}
+
+model Product {
+  id                String         @id @default(cuid())
+  slug              String         @unique
+  name              String
+  descriptionHtml   String? // sanitize edilmiş
+  features          String[] // "Kumaş: …" maddeleri
+  sizeNote          String? // beden uyarısı
+  categoryId        String
+  category          Category       @relation(fields: [categoryId], references: [id])
+  collectionId      String?
+  collection        Collection?    @relation(fields: [collectionId], references: [id])
+  groupKey          String? // renk kardeşleri aynı anahtarı paylaşır
+  colorName         String?
+  colorHex          String?
+  accentHex         String? // PDP buton teması (yoksa koleksiyon/varsayılan)
+  listPriceMinor    Int // üstü çizili fiyat (indirimsizse = priceMinor)
+  priceMinor        Int // satış fiyatı
+  status            ProductStatus  @default(DRAFT)
+  isFeatured        Boolean        @default(false)
+  upsellProductId   String? // çapraz satış
+  upsellDiscountPct Int?
+  ratingAvg         Decimal?       @db.Decimal(3, 2)
+  ratingCount       Int            @default(0)
+  images            ProductImage[]
+  variants          Variant[]
+  reviews           Review[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([categoryId, status])
+  @@index([collectionId, status])
+  @@index([groupKey])
+  @@index([status, createdAt])
+  @@index([status, priceMinor])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  width     Int
+  height    Int
+  blurData  String? // LQIP (base64)
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+model Variant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sizeLabel String // XS S M L XL 4XL / "40-46" / "Std"
+  sku       String  @unique
+  stock     Int     @default(0)
+  sortOrder Int     @default(0)
+
+  @@unique([productId, sizeLabel])
+  @@index([sizeLabel, stock])
+}
+
+model Review {
+  id                 String       @id @default(cuid())
+  productId          String
+  product            Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId             String?
+  user               User?        @relation(fields: [userId], references: [id])
+  authorName         String
+  rating             Int // 1–5
+  title              String?
+  body               String
+  imageUrl           String?
+  isVerifiedPurchase Boolean      @default(false)
+  status             ReviewStatus @default(PENDING)
+  createdAt          DateTime     @default(now())
+
+  @@index([productId, status])
+}
+
+model DiscountCode {
+  id               String       @id @default(cuid())
+  code             String       @unique
+  type             DiscountType
+  value            Int // PERCENT: 1–100 · FIXED: kuruş
+  minSubtotalMinor Int          @default(0)
+  usageLimit       Int?
+  usedCount        Int          @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  isActive         Boolean      @default(true)
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  number          String      @unique // "TR-100001" (order_number_seq)
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id])
+  email           String
+  phone           String
+  status          OrderStatus @default(PENDING_PAYMENT)
+  subtotalMinor   Int
+  discountMinor   Int         @default(0)
+  shippingMinor   Int         @default(0)
+  totalMinor      Int
+  currency        String      @default("TRY")
+  discountCode    String?
+  shippingAddress Json
+  billingAddress  Json
+  shippingCarrier String?
+  trackingNumber  String?
+  items           OrderItem[]
+  payment         Payment?
+  createdAt       DateTime    @default(now())
+  paidAt          DateTime?
+
+  @@index([userId, createdAt])
+}
+
+/// SNAPSHOT: ürün sonradan değişse de sipariş değişmez.
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  variantId      String
+  nameSnapshot   String
+  colorSnapshot  String?
+  sizeSnapshot   String
+  imageSnapshot  String?
+  unitPriceMinor Int
+  qty            Int
+
+  @@index([orderId])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  orderId        String   @unique
+  order          Order    @relation(fields: [orderId], references: [id])
+  provider       String   @default("iyzico")
+  conversationId String   @unique
+  token          String?  @unique
+  status         String // INIT | SUCCESS | FAILURE
+  paidPriceMinor Int?
+  raw            Json? // iyzico yanıtı (kart verisi içermez)
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String // "product.update", "order.ship"
+  entity    String
+  entityId  String
+  diff      Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}

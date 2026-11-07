@@ -21,6 +21,8 @@ bu tabloya satır eklenir. `.npmrc` içinde `save-exact=true` bulunur.
 | @prisma/client | 7.10.1 | CLI ile AYNI sürüm olmalı |
 | @prisma/adapter-pg + pg | 7.10.1 + 8.23.1 | Prisma 7'de driver adapter gerekir |
 | dotenv | 18.0.9 | `prisma.config.ts` / betikler |
+| server-only | 0.0.1 | `src/server/*` istemci paketine girerse build kırılır. Faz 4'te kullanıcı onayıyla eklendi (kilit dışıydı) |
+| tsx | 4.23.15 | Yalnızca `prisma db seed` (`prisma.config.ts` → `migrations.seed`); `@/` takma adını tsconfig'ten çözer. Faz 4'te kullanıcı onayıyla eklendi (devDependency) |
 | better-auth | 1.7.18 | peer: next ^16, prisma ^7 ✓ (Auth.js/NextAuth yeni projede önerilmez) |
 | zod | 4.6.7 | |
 | zustand | 5.1.0 | sepet istemci durumu |
