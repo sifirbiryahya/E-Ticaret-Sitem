@@ -67,7 +67,7 @@ Düzen (≥1024): sol ≈ 55% galeri, sağ ≈ 45% bilgi paneli; üst boşluk 0 
   Renk kardeşleri varsa "Renk" çipleri/örnek kareleri bedenin üstünde (REF-YOK, türetilir).
 - **P6 Çapraz satış kutusu:** 1 px `--color-card-border` çerçeve (radius 4); başlık "Çorapta %30 İndirim!"; içte beyaz `--color-card` kart (radius 8): küçük görsel, ad, `[%30] ~~189.00~~ 132.30`, beden açılır listesi (40-46); anahtar ile dahil/değil.
   Altında bilgi: "İncelediğiniz ürün ile birlikte bu ürün eklenecektir!" (anahtar açıkken). Veri: `Product.upsellProductId`, `upsellDiscountPct`.
-- **P7 Toplam:** çapraz satış yokken `Toplam ₺ 1,249.00`; varken `Avantajlı Toplam [%10 kırmızı] ~~toplam~~ yeni`.
+- **P7 Toplam:** indirimsiz toplam = ürün liste fiyatı (+ anahtar açıksa çapraz satış ürününün normal fiyatı). Gerçek toplam bunun altındaysa (ürün indirimi ve/veya çapraz satış) `Avantajlı Toplam [%N kırmızı] ~~indirimsiz~~ yeni`; değilse `Toplam ₺ 1,249.00`. (Ref 06: anahtar kapalı + ürün %10 → "Avantajlı Toplam"; ref 07: indirimsiz → "Toplam". Karar 2026-11-08.)
 - **P8 Butonlar:** `SEPETE EKLE` (koyu accent) + `HEMEN AL` (accent) tam genişlik, üst üste. HEMEN AL → sepete ekler ve doğrudan `/odeme`.
 - **P9 Bilgi satırı:** ikonlu iki madde: "1500₺ üzeri kargo bedava" (eşik `shipping.ts`'ten), "{Marka} Özel Tasarımı".
 - **P10 Ürün Açıklaması (accordion, varsayılan açık):** ortalı başlık, açıklama (vurgu renkleri accent), "Ürün Özellikleri:" madde listesi (kumaş, kalıp, baskı…), kırmızı italik beden uyarısı. İçerik temizlenmiş HTML.

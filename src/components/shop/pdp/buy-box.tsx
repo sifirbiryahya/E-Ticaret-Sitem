@@ -48,6 +48,7 @@ export function BuyBox({ product }: BuyBoxProps) {
 
   const total = pdpTotal({
     priceMinor: product.priceMinor,
+    listPriceMinor: product.listPriceMinor,
     upsell:
       upsell && upsellOn
         ? { listMinor: upsell.product.priceMinor, priceMinor: upsell.upsellPriceMinor }

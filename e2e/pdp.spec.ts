@@ -70,6 +70,13 @@ test.describe("PDP", () => {
     expectRgb(dark, [43, 103, 95], 8);
   });
 
+  test("discounted product shows 'Avantajlı Toplam' with the product discount even without upsell", async ({ page }) => {
+    // Seed: %12 indirimli, çapraz satışsız ürün.
+    await page.goto("/urun/slim-fit-tshirt-lacivert");
+    await expect(page.getByText("Avantajlı Toplam", { exact: true })).toBeVisible();
+    await expect(page.getByText("%12").first()).toBeVisible();
+  });
+
   test("reviews are paginated 5 per page", async ({ page }) => {
     await page.goto(URL);
     const reviews = page.getByRole("region", { name: "Yorumlar" });
