@@ -15,6 +15,7 @@ import {
   Info,
   LoaderCircle,
   Menu,
+  MessageSquare,
   Minus,
   Plus,
   Search,
@@ -51,6 +52,7 @@ export const iconMap = {
   spinner: LoaderCircle,
   star: Star,
   check: Check,
+  message: MessageSquare, // "Yorum Yap" (ref 06)
 } as const;
 
 export type IconName = keyof typeof iconMap;

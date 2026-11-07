@@ -322,7 +322,9 @@ function buildProducts(): SeedProduct[] {
     return {
       slug,
       name: spec.color ? `${spec.name} ${spec.color}` : spec.name,
-      descriptionHtml: `<p>${spec.name} için yer tutucu açıklama. Gerçek ürün metni yönetim panelinden girilecek.</p>`,
+      descriptionHtml: clothing
+        ? `<p>${spec.name} için yer tutucu açıklama. Gerçek ürün metni yönetim panelinden girilecek.</p><p><span class="accent">Sınırlı seri üretim</span> — yer tutucu vurgu satırı.</p><p class="warn">Yer tutucu uyarı: ürün ölçüleri ±2 cm farklılık gösterebilir.</p>`
+        : `<p>${spec.name} için yer tutucu açıklama. Gerçek ürün metni yönetim panelinden girilecek.</p>`,
       features: clothing
         ? ["Kumaş: %100 pamuk (yer tutucu)", "Yıkama: 30 derecede, ters çevirerek"]
         : ["Malzeme: yer tutucu", "Bakım: kuru bezle silin"],

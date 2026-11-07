@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getDb } from "./db";
 import type { ReviewsPageDTO } from "./dto";
 
-export const REVIEWS_PAGE_SIZE = 10;
+// Ref 06: sayfa başına 5 yorum, sayfalama kareleri 1 2 3 › ».
+export const REVIEWS_PAGE_SIZE = 5;
 
 const argsSchema = z.object({
   productId: z.string().trim().min(1).max(100),

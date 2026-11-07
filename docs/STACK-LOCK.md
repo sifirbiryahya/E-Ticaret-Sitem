@@ -31,7 +31,8 @@ bu tabloya satır eklenir. `.npmrc` içinde `save-exact=true` bulunur.
 | lucide-react | 1.70.0 | ikonlar (referans ikonlara en yakın set) |
 | clsx · tailwind-merge · class-variance-authority | 2.1.1 · 3.7.0 · 0.7.1 | `cn()` + varyantlar |
 | iyzipay | 2.0.71 | resmi iyzico Node istemcisi |
-| sanitize-html | 2.18.1 | ürün açıklaması HTML temizleme |
+| sanitize-html | 2.18.1 | ürün açıklaması HTML temizleme. Faz 7'de kuruldu (`--save-exact`; peer yok, Node ≥ 22.12 ✓). Yerleşik tip yok |
+| @types/sanitize-html | 2.16.2 | sanitize-html tipleri (devDependency; 2.18.x için ayrı sürüm yok, npm'deki en güncel). Faz 7'de kullanıcı onayıyla eklendi |
 | vitest | **4.1.12** | 5.x Node ≥ 22.12 ister; 4.x daha geniş uyumlu. Yalnızca node ortamı |
 | @playwright/test | 1.65.0 | e2e + ekran görüntüsü |
 | @axe-core/playwright | 4.14.0 | erişilebilirlik taraması |

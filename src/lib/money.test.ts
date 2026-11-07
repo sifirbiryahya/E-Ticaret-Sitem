@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discountPercent, formatTRY, tl } from "./money";
+import { discountPercent, formatTRY, minorToDecimalString, tl } from "./money";
 
 describe("discountPercent()", () => {
   it("computes the rounded percentage", () => {
@@ -85,5 +85,17 @@ describe("tl() + formatTRY()", () => {
   it("round-trips a typical price", () => {
     expect(formatTRY(tl(1249))).toBe("₺ 1,249.00");
     expect(formatTRY(tl(1399.9))).toBe("₺ 1,399.90");
+  });
+});
+
+describe("minorToDecimalString()", () => {
+  it("formats kuruş as a plain decimal string", () => {
+    expect(minorToDecimalString(124900)).toBe("1249.00");
+    expect(minorToDecimalString(5)).toBe("0.05");
+    expect(minorToDecimalString(13230)).toBe("132.30");
+  });
+  it("rejects negative or fractional input", () => {
+    expect(() => minorToDecimalString(-1)).toThrow(RangeError);
+    expect(() => minorToDecimalString(1.5)).toThrow(RangeError);
   });
 });

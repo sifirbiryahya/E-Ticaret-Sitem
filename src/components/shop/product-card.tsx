@@ -12,6 +12,8 @@ type ProductCardProps = {
   product: ProductCardDTO;
   /** Kart görseli LCP adayıysa (ilk ekran) `priority`. */
   priority?: boolean;
+  /** PDP "Seçenekler" (ref 06 s4–s5): SEPETE EKLE çubuğu ve yıldız satırı yok. */
+  compact?: boolean;
   className?: string;
 };
 
@@ -20,7 +22,7 @@ type ProductCardProps = {
  * "SEPETE EKLE" · marka · ad · yıldız + sayı · `[rozet] eski yeni`.
  * Faz 8'e kadar düğme PDP'ye gider (hızlı beden seçici Faz 8'de).
  */
-export function ProductCard({ product, priority = false, className }: ProductCardProps) {
+export function ProductCard({ product, priority = false, compact = false, className }: ProductCardProps) {
   const href = `/urun/${product.slug}`;
   return (
     <article className={cn("flex w-full flex-col", className)}>
@@ -45,14 +47,16 @@ export function ProductCard({ product, priority = false, className }: ProductCar
         ) : null}
       </Link>
 
-      <ButtonLink
-        variant="overlay"
-        href={href}
-        className="mt-px"
-        aria-label={`Sepete ekle: ${product.name}`}
-      >
-        SEPETE EKLE
-      </ButtonLink>
+      {compact ? null : (
+        <ButtonLink
+          variant="overlay"
+          href={href}
+          className="mt-px"
+          aria-label={`Sepete ekle: ${product.name}`}
+        >
+          SEPETE EKLE
+        </ButtonLink>
+      )}
 
       <div className="mt-3 flex flex-col gap-1">
         <p className="text-base font-bold">{siteConfig.name}</p>
@@ -61,7 +65,7 @@ export function ProductCard({ product, priority = false, className }: ProductCar
             {product.name}
           </Link>
         </h3>
-        {product.ratingAvg !== null && product.ratingCount > 0 ? (
+        {!compact && product.ratingAvg !== null && product.ratingCount > 0 ? (
           <Rating
             value={product.ratingAvg}
             count={product.ratingCount}

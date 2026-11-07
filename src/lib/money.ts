@@ -52,3 +52,11 @@ export function formatTRY(
   }
   return `${negative ? "-" : ""}₺ ${groupThousands(String(whole), ",")}.${cents}`;
 }
+
+/** Kuruş → makine okunur ondalık metin ("124900" → "1249.00"); JSON-LD / ödeme sağlayıcı için. */
+export function minorToDecimalString(minor: number): string {
+  if (!Number.isInteger(minor) || minor < 0) {
+    throw new RangeError("minorToDecimalString(): minor must be a non-negative integer (kuruş)");
+  }
+  return `${Math.trunc(minor / 100)}.${String(minor % 100).padStart(2, "0")}`;
+}

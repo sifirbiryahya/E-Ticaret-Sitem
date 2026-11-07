@@ -102,6 +102,10 @@
   --spacing-filter-gap: 21px; /* filtre sütunu (x=16–251) ↔ ızgara (x=272) */
   --container-filter: 235px; /* filtre sütunu genişliği */
   --container-search: 800px; /* arama paneli içeriği (wf-12: x=320–1120) */
+
+  /* ── Faz 7: PDP ───────────────────────────────────── */
+  --container-thumbs: 110px; /* galeri küçük resim şeridi (ref 06: x=17–127) */
+  --container-pdp-info: 350px; /* bilgi paneli taban genişliği (ref 06: x≈785–1137) */
   --spacing-search-panel: 480px; /* masaüstü arama paneli yüksekliği (wf-12 ≈ 480) */
   --spacing-search-input: 56px; /* büyük underline girdi */
 
@@ -121,6 +125,22 @@
   --animate-fade-in: fade-in 250ms ease-out;
   --animate-menu-in: menu-in 250ms ease-out;
   --animate-sheet-in: sheet-in 250ms ease-out;
+  --animate-shake: shake 400ms ease-in-out;
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
 
   @keyframes sheet-in {
     from {
@@ -211,6 +231,34 @@ h4 {
 [data-surface="light"] :focus-visible,
 [data-surface="light"]:focus-visible {
   outline-color: var(--color-drawer-fg);
+}
+
+/* PDP ürün açıklaması (sanitize edilmiş HTML): vurgu sınıfları, inline renk yok. */
+.prose-pdp p + p,
+.prose-pdp ul,
+.prose-pdp ol,
+.prose-pdp p + ul {
+  margin-top: 0.75rem;
+}
+.prose-pdp ul {
+  list-style: disc;
+  padding-left: 2.5rem;
+}
+.prose-pdp ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-pdp a {
+  text-decoration: underline;
+}
+.prose-pdp .accent {
+  /* Koyu accent (kırmızı) koyu zeminde okunmaz → beyazla açılır. */
+  color: color-mix(in srgb, var(--accent) 60%, white);
+  font-weight: 600;
+}
+.prose-pdp .warn {
+  color: var(--color-danger);
+  font-style: italic;
 }
 
 @media (prefers-reduced-motion: reduce) {

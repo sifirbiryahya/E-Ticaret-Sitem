@@ -10,7 +10,31 @@ export function shortenAuthorName(name: string): string {
   return `${parts.slice(0, -1).join(" ")} ${initial}.`;
 }
 
+const REVIEW_DATE = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Istanbul",
+});
+
+/** ISO tarih → "10 Aralık 2025" (sunucu/istemci aynı çıktı için saat dilimi sabit). */
+export function formatReviewDate(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : REVIEW_DATE.format(date);
+}
+
 /** Puan hapında gösterilen tek ondalıklı değer: 4.83 → "4.8". */
 export function formatRatingValue(value: number): string {
   return (Math.round(value * 10) / 10).toFixed(1);
+}
+
+/**
+ * Sayfalama penceresi: `‹ 1 2 3 › »` için en çok `size` ardışık sayfa numarası,
+ * geçerli sayfa mümkünse ortada (ref 06: 1 2 3).
+ */
+export function reviewPageWindow(current: number, totalPages: number, size = 3): number[] {
+  if (totalPages < 1) return [];
+  const count = Math.min(size, totalPages);
+  const start = Math.min(Math.max(current - Math.floor(count / 2), 1), totalPages - count + 1);
+  return Array.from({ length: count }, (_, i) => start + i);
 }

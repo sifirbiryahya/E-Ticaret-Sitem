@@ -271,7 +271,12 @@ export default function StyleguidePage() {
             </Surface>
           </div>
           <div
-            style={{ "--accent": "#46afa1" } as React.CSSProperties}
+            style={
+              {
+                "--accent": "#46afa1",
+                "--accent-dark": "color-mix(in srgb, var(--accent) 57%, black)",
+              } as React.CSSProperties
+            }
             className="grid max-w-sm gap-2 border border-surface-line p-4"
           >
             <p className="text-11 text-fg-muted">Ürün vurgusu: inline --accent ezilmesi (Kheshig)</p>
