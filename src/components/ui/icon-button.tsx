@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,7 @@ export const iconButtonVariants = cva(
   },
 );
 
-type IconButtonProps = Omit<ComponentPropsWithoutRef<"button">, "aria-label"> &
+type IconButtonProps = Omit<ComponentPropsWithRef<"button">, "aria-label"> &
   VariantProps<typeof iconButtonVariants> & {
     /** Zorunlu: yalnızca ikon içeren butonun erişilebilir adı. */
     "aria-label": string;

@@ -20,6 +20,8 @@ type DrawerProps = {
   children: ReactNode;
   /** Altta sabit alan (ödeme çubuğu, toplam). */
   footer?: ReactNode;
+  /** `right` sepet çekmecesi · `bottom` mobil alt sayfa (filtreler; REF-YOK, wf-11). */
+  side?: "right" | "bottom";
   className?: string;
 };
 
@@ -35,6 +37,7 @@ export function Drawer({
   title,
   children,
   footer,
+  side = "right",
   className,
 }: DrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -78,12 +81,17 @@ export function Drawer({
       onClose={onClose}
       onClick={onBackdropClick}
       className={cn(
-        "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-full border-0 bg-drawer-bg p-0 text-drawer-fg sm:max-w-drawer",
-        "backdrop:animate-fade-in backdrop:bg-scrim open:animate-drawer-in",
+        "fixed m-0 w-full max-w-full border-0 bg-drawer-bg p-0 text-drawer-fg",
+        "backdrop:animate-fade-in backdrop:bg-scrim",
+        side === "right" &&
+          "inset-y-0 right-0 left-auto h-dvh max-h-none open:animate-drawer-in sm:max-w-drawer",
+        // Alt sayfa: UA `inset:0` modal konumunu ezmek için üst/sol açıkça sıfırlanır.
+        side === "bottom" &&
+          "inset-x-0 top-auto bottom-0 h-auto max-h-[85dvh] open:animate-sheet-in",
         className,
       )}
     >
-      <div className="flex h-full flex-col">
+      <div className={cn("flex flex-col", side === "right" ? "h-full" : "max-h-[85dvh]")}>
         <header className="mx-4 flex items-center justify-between border-b border-drawer-line pt-4 pb-1">
           <h2 id={titleId} className="text-xl font-bold">
             {title}

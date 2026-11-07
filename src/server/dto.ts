@@ -31,6 +31,18 @@ export type ProductCardDTO = {
   ratingAvg: number | null;
   ratingCount: number;
   soldOut: boolean;
+  /** Kart alt satırı için: benzersiz beden adedi ve renk kardeşleri dahil renk adedi (≥ 1). */
+  sizeCount: number;
+  colorCount: number;
+};
+
+export type ListingContextDTO = {
+  kind: "category" | "collection";
+  slug: string;
+  title: string;
+  layout: "SIDEBAR" | "WIDE";
+  imageAspect: "SQUARE" | "PORTRAIT";
+  parent: { slug: string; name: string } | null;
 };
 
 export type ProductListDTO = {

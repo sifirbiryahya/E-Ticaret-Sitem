@@ -8,7 +8,7 @@ export const DEFAULT_ACCENT_HEX = "#842215";
 /** Kart için gereken en az alan seti (liste, carousel, benzer ürünler). */
 export const cardInclude = {
   images: { orderBy: { sortOrder: "asc" }, take: 2 },
-  variants: { select: { stock: true } },
+  variants: { select: { stock: true, sizeLabel: true } },
   collection: { select: { accentHex: true } },
   category: { select: { slug: true } },
 } satisfies Prisma.ProductInclude;
@@ -56,5 +56,7 @@ export function toCard(row: CardRow): ProductCardDTO {
     ratingAvg: row.ratingAvg ? row.ratingAvg.toNumber() : null,
     ratingCount: row.ratingCount,
     soldOut: isSoldOut(row.variants),
+    sizeCount: new Set(row.variants.map((variant) => variant.sizeLabel)).size,
+    colorCount: 1,
   };
 }

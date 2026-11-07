@@ -10,6 +10,7 @@ enum ProductStatus { DRAFT ACTIVE ARCHIVED }
 enum OrderStatus   { PENDING_PAYMENT PAID PREPARING SHIPPED DELIVERED CANCELLED REFUNDED }
 enum ReviewStatus  { PENDING APPROVED REJECTED }
 enum CategoryLayout { SIDEBAR WIDE }
+enum CategoryImageAspect { SQUARE PORTRAIT }   // Faz 6: SQUARE = ≈1:1 kutu + contain (Giyim), PORTRAIT = 2:3 + cover
 enum DiscountType  { PERCENT FIXED }
 
 model User {                       // Better Auth ana tablosu + eklentiler
@@ -48,6 +49,7 @@ model Category {                   // Giyim > Tshirt, Kozmetik & Sağlık > Saka
   parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
   children  Category[] @relation("CategoryTree")
   layout    CategoryLayout @default(SIDEBAR)
+  imageAspect CategoryImageAspect @default(PORTRAIT)   // liste kartı görsel kutusu (REFERENCE-NOTES B2)
   sortOrder Int @default(0)
   products  Product[]
 }

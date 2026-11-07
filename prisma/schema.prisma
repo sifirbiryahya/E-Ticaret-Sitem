@@ -36,6 +36,12 @@ enum CategoryLayout {
   WIDE
 }
 
+/// Liste kartı görsel kutusu: SQUARE ≈ 1:1 + contain (Giyim posterleri), PORTRAIT 2:3 + cover.
+enum CategoryImageAspect {
+  SQUARE
+  PORTRAIT
+}
+
 enum DiscountType {
   PERCENT
   FIXED
@@ -75,15 +81,16 @@ model Address {
 }
 
 model Category {
-  id        String         @id @default(cuid())
-  slug      String         @unique
-  name      String
-  parentId  String?
-  parent    Category?      @relation("CategoryTree", fields: [parentId], references: [id])
-  children  Category[]     @relation("CategoryTree")
-  layout    CategoryLayout @default(SIDEBAR)
-  sortOrder Int            @default(0)
-  products  Product[]
+  id          String              @id @default(cuid())
+  slug        String              @unique
+  name        String
+  parentId    String?
+  parent      Category?           @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[]          @relation("CategoryTree")
+  layout      CategoryLayout      @default(SIDEBAR)
+  imageAspect CategoryImageAspect @default(PORTRAIT)
+  sortOrder   Int                 @default(0)
+  products    Product[]
 
   @@index([parentId])
 }

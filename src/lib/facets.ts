@@ -3,6 +3,8 @@
  * Beden sayısı = o bedenden STOKTA varyantı olan ürün sayısı (ürün başına bir kez).
  */
 
+import { slugify } from "./slug";
+
 export type FacetVariantRow = { sizeLabel: string; stock: number };
 
 export type FacetProductRow = {
@@ -13,7 +15,8 @@ export type FacetProductRow = {
 };
 
 export type SizeFacet = { value: string; count: number };
-export type ColorFacet = { name: string; hex: string | null; count: number };
+/** `slug`: URL değeri (`?renk=siyah`); `name`: görünen ad / DB değeri. */
+export type ColorFacet = { name: string; slug: string; hex: string | null; count: number };
 export type Facets = { sizes: SizeFacet[]; colors: ColorFacet[] };
 
 const LETTER_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL"];
@@ -51,7 +54,14 @@ export function countFacets(products: readonly FacetProductRow[]): Facets {
     if (product.colorName) {
       const existing = colorCounts.get(product.colorName);
       if (existing) existing.count += 1;
-      else colorCounts.set(product.colorName, { name: product.colorName, hex: product.colorHex, count: 1 });
+      else {
+        colorCounts.set(product.colorName, {
+          name: product.colorName,
+          slug: slugify(product.colorName),
+          hex: product.colorHex,
+          count: 1,
+        });
+      }
     }
   }
 

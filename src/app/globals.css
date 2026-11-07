@@ -97,6 +97,14 @@
   --spacing-reviews-nav: 60px;
   --container-trust: 840px;
 
+  /* ── Faz 6: listeleme / arama ─────────────────────── */
+  --spacing-filter-chip: 40px; /* filtre çipi yüksekliği (wf-03 L2) */
+  --spacing-filter-gap: 21px; /* filtre sütunu (x=16–251) ↔ ızgara (x=272) */
+  --container-filter: 235px; /* filtre sütunu genişliği */
+  --container-search: 800px; /* arama paneli içeriği (wf-12: x=320–1120) */
+  --spacing-search-panel: 480px; /* masaüstü arama paneli yüksekliği (wf-12 ≈ 480) */
+  --spacing-search-input: 56px; /* büyük underline girdi */
+
   /* ── Faz 2: yazı boyutları (Tailwind ölçeğinde olmayanlar) ── */
   --text-11: 11px;
   --text-13: 13px;
@@ -112,6 +120,16 @@
   --animate-drawer-in: drawer-in 250ms ease-out;
   --animate-fade-in: fade-in 250ms ease-out;
   --animate-menu-in: menu-in 250ms ease-out;
+  --animate-sheet-in: sheet-in 250ms ease-out;
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
 
   @keyframes menu-in {
     from {

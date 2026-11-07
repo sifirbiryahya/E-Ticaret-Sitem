@@ -62,6 +62,7 @@ async function main() {
     const data = {
       name: category.name,
       layout: category.layout,
+      imageAspect: category.imageAspect,
       sortOrder: category.sortOrder,
       parentId: category.parentSlug ? (categoryIds.get(category.parentSlug) ?? null) : null,
     };

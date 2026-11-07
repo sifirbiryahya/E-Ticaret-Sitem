@@ -107,6 +107,10 @@ Boyutlar ±1 px tahmindir; `design-extractor` ile kesinleştir.
   `--container-mega 164` (mega panel min-genişlik) · `--container-menu 82%` (mobil menü çekmecesi) · `--text-16` (nav, <1440) ·
   yazı boyutları `--text-11/13/15/16/17/28/32` (`text-13` …) · hareket `--animate-marquee/drawer-in/fade-in` ·
   z-sırası `--z-header 40 · mega 50 · scrim 60 · drawer 70 · modal 80 · toast 90` (`z-(--z-drawer)`).
+- **Faz 6 token'ları (listeleme/arama):** `--spacing-filter-chip 40` · `--spacing-filter-gap 21` (filtre sütunu ↔ ızgara) · `--container-filter 235` ·
+  `--container-search 800` · `--spacing-search-panel 480` · `--spacing-search-input 56` · hareket `--animate-sheet-in` (alt sayfa). Yeni bir `--text-N` eklenmedi.
+  Düzen: SIDEBAR ızgarası 2 / 3 (md) / 4 (lg) sütun, md+ yatay boşluk 20 px; WIDE 2 / 3 / 4 / 5 (≥1440), md+ yatay boşluk 24 px, kenar 12 px; dikey boşluk 32 px.
+  Filtre çipi seçili durumu (REF-YOK): dolu beyaz zemin + siyah metin (açık yüzeyde tersi). Sıralama menüsü (REF-YOK): 14/500 sade metin, açılır liste `--color-header` zemin + 1 px `--color-header-line`.
 - **Faz 5 token'ları (ana sayfa):** `--spacing-card-gap 25` (ürün satırı; kart genişliği `(100% − 3·25) / 4` → 1138 px'te ≈ 260) · `--container-review-card 340` · `rating-pill 220` · `tile-btn 195` · `story 500` ·
   `--spacing-rating-pill 54` · `review-img 140` · `tile-btn 38` · `hero-edge 35` (hero ok butonlarının kenar boşluğu) · `reviews-top 71` (puan hapı → kartlar) · `reviews-nav 60` (kartlar → oklar) · `--container-trust 840` (güven satırı).
   **Tuzak:** Tailwind `w-*`/`h-*` `--spacing-*` okur; 195/220 px gibi genişlikler `--container-*` altındadır → `w-(--container-tile-btn)` yaz (`max-w-*` doğrudan çalışır).

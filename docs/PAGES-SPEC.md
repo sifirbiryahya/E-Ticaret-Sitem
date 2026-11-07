@@ -45,7 +45,10 @@ Rotalar Türkçe slug kullanır (SEO + referansla uyum).
 - **L1 Başlık:** `h1`. Giyim tipi: sola hizalı 32 px/500. Takı tipi: ortalı BÜYÜK 28 px/800. Sayfa tipi `Category.layout = "sidebar" | "wide"`.
 - **L2 Filtre sütunu** (yalnız `sidebar` tipinde, ≈ 235 px, sticky değil): açılır gruplar (başlıkta ⌃/⌄):
   **Beden** (çipler + adet: `S (52)`), **Renk** (`Siyah (11)`), **Şort Beden** (ürün özelliği: `Agility [XS/S/M]`…), `Filtreleri temizle`.
-  Facet sayıları sunucuda hesaplanır; çoklu seçim; URL: `?beden=S,M&renk=siyah`. `wide` tipinde filtre yok (yalnız "Filtreleri temizle" metni görünür — yeni projede gizle).
+  Facet sayıları sunucuda hesaplanır; çoklu seçim; URL: `?beden=S,M&renk=siyah` (renk = ad slug'ı). `wide` tipinde filtre yok.
+  **Faz 6 kararları:** "Şort Beden" gibi ürün-özelliği grubu kapsam dışı (veri modelinde attribute yok → yalnız Beden + Renk).
+  Facet yokken sütun ve "Filtreleri temizle" yerinde kalır (REFERENCE-NOTES C2). Koleksiyon sayfaları `SIDEBAR` + 2:3; `/koleksiyon` → ana sayfa `#koleksiyonlar`.
+  Sonsuz kaydırma: `?sayfa=n` sunucuda n×24 ürün basar (n ≤ 10); yüklendikçe `replaceState` ile güncellenir (geri tuşu konumu korunur). Liste kartında "SEPETE EKLE" yoktur.
 - **L3 Ürün kartı:** görsel 2:3 (hover'da 2. görsel), marka, ad (2 satır), `[%rozet] ~~eski~~ yeni`, alt satır: `N Beden` / `2 Renk 10 Beden` / `3 Yüzük Renk 9 Yüzük Beden`; derecelendirme varsa yıldız + sayı.
   Tükendi: görsel gri yıkama + sağ üst siyah "Tükendi" etiketi; kart tıklanabilir kalır; fiyat görünür.
   Renk kardeşleri (aynı `groupKey`) listede ayrı kart olarak görünür ("… - Siyah", "… - Beyaz").

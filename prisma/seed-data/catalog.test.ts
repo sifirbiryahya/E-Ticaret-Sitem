@@ -28,9 +28,23 @@ describe("buildCatalog()", () => {
     }
   });
 
-  it("has 30 products with unique slugs and skus, 3 images each", () => {
-    expect(catalog.products).toHaveLength(30);
-    expect(new Set(catalog.products.map((p) => p.slug)).size).toBe(30);
+  it("gives the Giyim tree a square image box and the rest portrait", () => {
+    const aspect = (slug: string) => catalog.categories.find((c) => c.slug === slug)?.imageAspect;
+    expect(aspect("giyim")).toBe("SQUARE");
+    expect(aspect("tshirt")).toBe("SQUARE");
+    expect(aspect("taki")).toBe("PORTRAIT");
+    expect(aspect("sakal-yagi")).toBe("PORTRAIT");
+  });
+
+  it("has more than one page of Giyim products (infinite scroll needs > 24)", () => {
+    const giyim = new Set(["giyim", "tshirt", "corap", "sweatshirt", "zip-hoodie"]);
+    const active = catalog.products.filter((p) => p.status === "ACTIVE" && giyim.has(p.categorySlug));
+    expect(active.length).toBeGreaterThan(24);
+  });
+
+  it("has 40 products with unique slugs and skus, 3 images each", () => {
+    expect(catalog.products).toHaveLength(40);
+    expect(new Set(catalog.products.map((p) => p.slug)).size).toBe(40);
     const skus = catalog.products.flatMap((p) => p.variants.map((v) => v.sku));
     expect(new Set(skus).size).toBe(skus.length);
     for (const product of catalog.products) {

@@ -15,7 +15,7 @@ export function CollectionGrid({ collections }: { collections: readonly Collecti
   const tiles = flatten(collections);
   if (tiles.length === 0) return null;
   return (
-    <section aria-label="Koleksiyonlar" className="px-1.25">
+    <section id="koleksiyonlar" aria-label="Koleksiyonlar" className="scroll-mt-header px-1.25">
       <ul className="grid grid-cols-1 gap-x-2.5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((collection, index) => (
           <li key={collection.id}>

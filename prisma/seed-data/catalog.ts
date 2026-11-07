@@ -21,6 +21,7 @@ export type SeedCategory = {
   name: string;
   parentSlug: string | null;
   layout: "SIDEBAR" | "WIDE";
+  imageAspect: "SQUARE" | "PORTRAIT";
   sortOrder: number;
 };
 
@@ -143,7 +144,15 @@ const categories: SeedCategory[] = (
     ["parfum", "Parfüm", "kozmetik", "SIDEBAR"],
     ["kolonya", "Kolonya", "kozmetik", "SIDEBAR"],
   ] satisfies CategoryInput[]
-).map(([slug, name, parentSlug, layout], index) => ({ slug, name, parentSlug, layout, sortOrder: index }));
+).map(([slug, name, parentSlug, layout], index) => ({
+  slug,
+  name,
+  parentSlug,
+  layout,
+  // Giyim ağacı: poster görselleri 1:1 kutuda `contain` (REFERENCE-NOTES B2).
+  imageAspect: slug === "giyim" || parentSlug === "giyim" ? ("SQUARE" as const) : ("PORTRAIT" as const),
+  sortOrder: index,
+}));
 
 // ------------------------------------------------------------------- ürünler
 
@@ -190,6 +199,17 @@ const SPECS: Spec[] = [
   { cat: "parfum", name: "Erkek Parfüm 50 ml", price: 899 },
   { cat: "parfum", name: "Erkek Parfüm 100 ml", price: 1299, discountPct: 15 },
   { cat: "kolonya", name: "Limon Kolonyası", price: 149, draft: true },
+  // Faz 6: Giyim listesinde sonsuz kaydırmayı (> 24 ürün) sınamak için eklendi; sona eklenir → önceki ürünler değişmez.
+  { cat: "tshirt", name: "Rölyef Baskılı Tshirt", color: "Siyah", price: 829 },
+  { cat: "tshirt", name: "Rölyef Baskılı Tshirt", color: "Beyaz", price: 829, discountPct: 10 },
+  { cat: "tshirt", name: "Vintage Yıkama Tshirt", color: "Gri", price: 879 },
+  { cat: "tshirt", name: "Slim Fit Tshirt", color: "Lacivert", price: 649, discountPct: 12 },
+  { cat: "sweatshirt", name: "Polarlı Sweatshirt", color: "Haki", price: 1349 },
+  { cat: "sweatshirt", name: "Oversize Sweatshirt", color: "Siyah", price: 1249, discountPct: 18 },
+  { cat: "zip-hoodie", name: "Fermuarlı Polar Hoodie", color: "Gri", price: 1599 },
+  { cat: "zip-hoodie", name: "Kısa Kesim Hoodie", color: "Siyah", price: 1399, soldOut: true },
+  { cat: "corap", name: "Bilek Çorap Seti", color: "Siyah", price: 239 },
+  { cat: "corap", name: "Havlu Taban Çorap", color: "Beyaz", price: 189, discountPct: 10 },
 ];
 
 const FEATURED_INDEXES = new Set([0, 2, 10, 14, 17, 23, 26, 28]);

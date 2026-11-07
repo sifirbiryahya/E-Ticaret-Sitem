@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { countFacets } from "@/lib/facets";
+import { MAX_PAGES, PAGE_SIZE, SORT_OPTIONS, type SortOption } from "@/lib/listing";
 import { applyPercentDiscount } from "@/lib/pricing";
+import { slugify } from "@/lib/slug";
 import { getDb } from "./db";
 import type {
   ColorSiblingDTO,
@@ -21,11 +23,11 @@ import {
   toVariant,
 } from "./mappers";
 
-/** URL `?sirala=` değerleriyle uyumlu (navigation.ts). */
-export const SORT_OPTIONS = ["yeni", "cok-satan", "fiyat-artan", "fiyat-azalan"] as const;
-export type SortOption = (typeof SORT_OPTIONS)[number];
+export { SORT_OPTIONS, type SortOption } from "@/lib/listing";
 
 const MAX_LIMIT = 48;
+/** `?sayfa=n` ile sunucuda tek seferde basılabilecek en çok ürün (n ≤ MAX_PAGES). */
+const MAX_LIST_LIMIT = PAGE_SIZE * MAX_PAGES;
 
 const filterSchema = z.object({
   categorySlug: z.string().trim().min(1).max(100).optional(),
@@ -38,7 +40,7 @@ const filterSchema = z.object({
 const listSchema = filterSchema.extend({
   sort: z.enum(SORT_OPTIONS).default("yeni"),
   cursor: z.string().trim().min(1).max(100).optional(),
-  limit: z.number().int().min(1).max(MAX_LIMIT).default(24),
+  limit: z.number().int().min(1).max(MAX_LIST_LIMIT).default(PAGE_SIZE),
 });
 
 export type ProductFilters = z.input<typeof filterSchema>;
@@ -115,7 +117,17 @@ async function buildWhere(
       and.push({ variants: { some: { sizeLabel: { in: filters.sizes }, stock: { gt: 0 } } } });
     }
     if (filters.colors.length > 0) {
-      and.push({ colorName: { in: filters.colors } });
+      // URL renk slug'ı (`siyah`) → DB ad değeri ("Siyah"); bilinmeyen slug boş sonuç verir.
+      const rows = await getDb().product.findMany({
+        where: { status: "ACTIVE", colorName: { not: null } },
+        distinct: ["colorName"],
+        select: { colorName: true },
+      });
+      const wanted = new Set(filters.colors.map((color) => slugify(color)));
+      const names = rows
+        .map((row) => row.colorName)
+        .filter((name): name is string => name !== null && wanted.has(slugify(name)));
+      and.push({ colorName: { in: names } });
     }
   }
   return { AND: and };
@@ -156,8 +168,26 @@ export async function getProducts(params: GetProductsParams = {}): Promise<Produ
 
   const hasMore = rows.length > parsed.limit;
   const page = hasMore ? rows.slice(0, parsed.limit) : rows;
+
+  // Renk kardeşleri (aynı groupKey) → kart alt satırında "2 Renk 10 Beden".
+  const groupKeys = [...new Set(page.map((row) => row.groupKey).filter((key): key is string => key !== null))];
+  const groupCounts = new Map<string, number>();
+  if (groupKeys.length > 0) {
+    const groups = await db.product.groupBy({
+      by: ["groupKey"],
+      where: { groupKey: { in: groupKeys }, status: "ACTIVE" },
+      _count: { _all: true },
+    });
+    for (const group of groups) {
+      if (group.groupKey) groupCounts.set(group.groupKey, group._count._all);
+    }
+  }
+
   return {
-    items: page.map(toCard),
+    items: page.map((row) => ({
+      ...toCard(row),
+      colorCount: row.groupKey ? (groupCounts.get(row.groupKey) ?? 1) : 1,
+    })),
     nextCursor: hasMore ? page[page.length - 1].id : null,
     total,
   };

@@ -26,6 +26,8 @@ export const siteConfig = {
     { image: "/placeholders/hero-2.svg", alt: "Vitrin görseli 2", href: "/koleksiyon" },
     { image: "/placeholders/hero-3.svg", alt: "Vitrin görseli 3", href: "/koleksiyon" },
   ] as HeroSlide[],
+  /** Arama panelindeki "Popüler aramalar" çipleri (yer tutucu; gerçek içerik kullanıcıdan). */
+  popularSearches: ["tshirt", "hoodie", "sweatshirt", "kolye", "sakal yağı"] as string[],
   featuredTitle: "Öne Çıkanlar",
   reviewsTitle: "Müşterilerimizin Tercihi",
   story: {
