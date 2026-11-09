@@ -23,7 +23,7 @@ bu tabloya satır eklenir. `.npmrc` içinde `save-exact=true` bulunur.
 | dotenv | 18.0.9 | `prisma.config.ts` / betikler |
 | server-only | 0.0.1 | `src/server/*` istemci paketine girerse build kırılır. Faz 4'te kullanıcı onayıyla eklendi (kilit dışıydı) |
 | tsx | 4.23.15 | Yalnızca `prisma db seed` (`prisma.config.ts` → `migrations.seed`); `@/` takma adını tsconfig'ten çözer. Faz 4'te kullanıcı onayıyla eklendi (devDependency) |
-| better-auth | 1.7.18 | peer: next ^16, prisma ^7 ✓ (Auth.js/NextAuth yeni projede önerilmez) |
+| better-auth | 1.7.18 | peer: next ^16, prisma ^7 ✓ (Auth.js/NextAuth yeni projede önerilmez). Faz 9'da kuruldu (`--save-exact`). Paket CLI içermez (`auth` ayrı paket, kurulmadı) → şema `prisma/schema.prisma`'ya elle yazıldı |
 | zod | 4.6.7 | |
 | zustand | 5.1.0 | sepet istemci durumu |
 | react-hook-form + @hookform/resolvers | 7.91.0 + 7.0.3 | resolvers peer: zod ^3.25 \|\| ^4 ✓ |

@@ -12,6 +12,11 @@
 - [ ] Oran sınırlama: giriş, kayıt, kupon, checkout
 - [ ] Yönetim paneli yalnızca ADMIN; oturumsuz erişim 401/yönlendirme
 - [ ] `.env` repoda yok; `.env.example` güncel; sırlar döndürüldü (rotate)
+- [ ] **Üyelik (Faz 9):** gerçek e-posta sağlayıcısı bağlı (Faz 10) — o zamana kadar doğrulama/sıfırlama e-postaları yalnız konsola yazılır, canlıda hiç gitmez
+- [ ] Prod ortamında `E2E_TEST_MODE` TANIMLI DEĞİL (tanımlıysa e-posta bağlantıları `/api/dev/last-mail` üzerinden okunabilir); `BETTER_AUTH_SECRET` ≥ 32 karakter rastgele, `BETTER_AUTH_URL` canlı HTTPS adresi
+- [ ] Google OAuth: canlı alan adı "Authorized JavaScript origins" ve `https://<alan>/api/auth/callback/google` yönlendirme URI'si eklendi; OAuth ekranı "In production"a alındı
+- [ ] Oran sınırı istemci IP'sini doğru okuyor (barındırıcının güvenilir IP başlığı; `x-forwarded-for` sahteciliği engelli)
+- [ ] E2E test kullanıcıları temizlendi: `DELETE FROM "User" WHERE email LIKE '%@e2e.invalid'`
 - [ ] Veritabanı yedekleme (günlük) ve geri yükleme denendi
 - [ ] Hata izleme + uptime izleme kuruldu (opsiyonel ama önerilir)
 

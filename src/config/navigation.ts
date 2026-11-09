@@ -103,7 +103,7 @@ export const footerColumns: FooterColumn[] = [
   },
   {
     title: "Hesabım",
-    links: [leaf("Giriş Yap", "/giris"), leaf("Kayıt Ol", "/kayit")],
+    links: [leaf("Giriş Yap", "/giris"), leaf("Kayıt Ol", "/uye-ol")],
   },
   {
     title: "Hakkımızda",

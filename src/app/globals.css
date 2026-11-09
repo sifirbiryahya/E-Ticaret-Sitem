@@ -124,12 +124,18 @@
   --spacing-cart-gap-drawer: 34px;
   --spacing-cart-gutter: 8px; /* /sepet konteyner yan boşluğu (ref 08: içerik x=218 → 1686) */
 
+  /* ── Faz 9: giriş / üye ol / hesap (ref 10, wf-08) ─── */
+  --container-auth-form: 263px; /* sol form sütunu (wf-08 A2: x=55–318) */
+  --container-auth-circle: 630px; /* marka dairesi Ø (wf-08 A4) */
+  --container-account: 960px; /* hesap sayfası okuma genişliği (REF-YOK) */
+
   /* ── Faz 2: yazı boyutları (Tailwind ölçeğinde olmayanlar) ── */
   --text-11: 11px;
   --text-13: 13px;
   --text-15: 15px;
   --text-16: 16px;
   --text-17: 17px;
+  --text-26: 26px; /* Faz 9: giriş sekmeleri (wf-08 A1) */
   --text-28: 28px;
   --text-32: 32px;
   --tracking-btn: 0.02em;

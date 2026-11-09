@@ -16,7 +16,8 @@ const loadCartDrawer = () => import("@/components/shop/cart/cart-drawer").then((
 const CartDrawer = dynamic(loadCartDrawer, { ssr: false });
 
 /**
- * Header sağ ikonları: arama (panel açar/kapar), kullanıcı (`/giris`; girişliyse `/hesabim` Faz 9),
+ * Header sağ ikonları: arama (panel açar/kapar), kullanıcı (her zaman `/giris`; geçerli oturum varsa
+ * o sayfa `/hesabim`'e yönlendirir → header oturum okumaz, vitrin sayfaları ISR/önbellekte kalır),
  * sepet (çekmeceyi açar; rozet gerçek adet toplamıdır).
  */
 export function HeaderActions() {

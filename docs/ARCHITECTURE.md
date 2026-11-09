@@ -54,6 +54,7 @@ proxy.ts       (Next 16; yönetim/hesap rota koruması — hafif kontroller)
 E-posta/şifre (e-posta doğrulamalı) + Google OAuth. Oturum çerezi `httpOnly`, `secure`, `sameSite=lax`. Prisma adapter. `app/api/auth/[...all]/route.ts`.
 Rota koruması: `proxy.ts` yalnızca çerez varlığı gibi hafif kontrol; **asıl yetki kontrolü sunucu bileşeni/action içinde** (`requireUser()`, `requireAdmin()`).
 Yönetici: `User.role = "ADMIN"`; ilk yönetici seed ya da env ile.
+**Faz 9 uygulaması:** `lib/auth.ts` (`getAuth()` tembel tekil; `BETTER_AUTH_*` `getAuthEnv()` ile ayrı doğrulanır → vitrin sayfaları secret'sız da çalışır) · `lib/auth-client.ts` · `server/session.ts` (`getSession` `cache`'li, `requireUser(next)`, `requireAdmin` → ADMIN değilse 404) · `proxy.ts` matcher `/hesabim`, `/yonetim`. `role`/`phone` istemciden atanamaz (`input:false`); `termsAccepted` kayıtta `hooks.before` ile sunucuda zorunlu; parola politikası (≥ 8, harf+rakam) kayıt/sıfırlama/değiştirmede aynı hook'ta. Oran sınırı `database` depolu (`rate_limit` tablosu), geliştirmede de açık. **Header oturum okumaz** (ISR bozulmasın): kullanıcı ikonu her zaman `/giris`, geçerli oturumda o sayfa `/hesabim`'e yönlendirir. Hesap verisi (adres, sipariş) her sorguda `userId` ile sınırlı (IDOR). E-posta: `server/mailer.ts` şimdilik konsol (Faz 10'da sağlayıcı); `E2E_TEST_MODE=1` ya da production dışı → bellekte yakalanır ve dev-only `/api/dev/last-mail` ile okunur.
 
 ## 5. Ortam değişkenleri (`src/lib/env.ts` içinde zod ile doğrulanır; `.env.example` güncel tutulur)
 ```

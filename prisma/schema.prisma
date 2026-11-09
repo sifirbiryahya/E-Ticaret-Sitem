@@ -47,19 +47,80 @@ enum DiscountType {
   FIXED
 }
 
-/// NOT: Better Auth alanları/tabloları (Session, Account, Verification, emailVerified, image …)
-/// Faz 9'da `better-auth` CLI ile eklenecek. Şimdilik uyumlu çekirdek alanlar: id, email, name, role.
+/// Better Auth 1.7 çekirdek şeması (User + Session + Account + Verification + RateLimit) elle yazıldı
+/// (CLI ayrı `auth` paketi; yeni bağımlılık eklenmedi). Alan adları Better Auth'un Prisma adaptörüyle
+/// birebir olmalı — değiştirme. Bizim eklediklerimiz: role, phone, termsAccepted, marketingConsent.
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  name      String
-  role      String    @default("CUSTOMER") // CUSTOMER | ADMIN
-  phone     String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  addresses Address[]
-  orders    Order[]
-  reviews   Review[]
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String
+  emailVerified    Boolean   @default(false)
+  image            String?
+  role             String    @default("CUSTOMER") // CUSTOMER | ADMIN — istemci belirleyemez (input:false)
+  phone            String?
+  termsAccepted    Boolean   @default(false) // üyelik + KVKK onayı
+  marketingConsent Boolean   @default(false) // ticari elektronik ileti izni (ayrı, isteğe bağlı)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  addresses        Address[]
+  orders           Order[]
+  reviews          Review[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+/// Oran sınırlama (rateLimit.storage = "database"). Better Auth modeli: `rateLimit`.
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
 }
 
 model Address {
