@@ -119,7 +119,8 @@ export const footerColumns: FooterColumn[] = [
       leaf("Kargo ve İade", "/kargo-ve-iade"),
       leaf("Gizlilik Sözleşmesi", "/gizlilik"),
       leaf("Kullanıcı Sözleşmesi", "/kullanici-sozlesmesi"),
-      leaf("Mesafeli Satış Sözleşmesi", "/mesafeli-satis"),
+      leaf("Mesafeli Satış Sözleşmesi", "/mesafeli-satis-sozlesmesi"),
+      leaf("Ön Bilgilendirme Formu", "/on-bilgilendirme-formu"),
     ],
   },
 ];

@@ -1,4 +1,5 @@
 import "server-only";
+import { formatTRY } from "@/lib/money";
 
 /**
  * İşlemsel e-posta soyutlaması. Faz 9: sağlayıcı YOK → geliştirmede konsola yazılır ve
@@ -72,5 +73,79 @@ export function resetPasswordMail(name: string, to: string, url: string, brand: 
     to,
     subject: `${brand} — Şifre sıfırlama`,
     text: `Merhaba ${name},\n\nŞifrenizi sıfırlamak için bağlantıya tıklayın (1 saat geçerli):\n${url}\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.`,
+  };
+}
+
+export type OrderMailData = {
+  number: string;
+  email: string;
+  contactName: string;
+  items: { name: string; color: string | null; size: string; qty: number; unitPriceMinor: number }[];
+  subtotalMinor: number;
+  discountMinor: number;
+  shippingMinor: number;
+  totalMinor: number;
+  address: { line1: string; line2: string | null; postalCode: string; district: string; city: string; phone: string };
+};
+
+/** Sipariş onayı (düz metin). Marka adı çağırandan gelir (`siteConfig.name`); kart bilgisi içermez. */
+export function orderConfirmationMail(order: OrderMailData, brand: string): Mail {
+  const lines = order.items.map(
+    (item) =>
+      `- ${item.name}${item.color ? ` / ${item.color}` : ""} / ${item.size} x${item.qty} — ${formatTRY(item.unitPriceMinor * item.qty)}`,
+  );
+  const summary = [
+    `Ara toplam: ${formatTRY(order.subtotalMinor)}`,
+    ...(order.discountMinor > 0 ? [`İndirim: -${formatTRY(order.discountMinor)}`] : []),
+    `Kargo: ${order.shippingMinor > 0 ? formatTRY(order.shippingMinor) : "Ücretsiz"}`,
+    `Toplam: ${formatTRY(order.totalMinor)}`,
+  ];
+  const a = order.address;
+  const address = [
+    order.contactName,
+    a.line1,
+    a.line2,
+    `${a.postalCode} ${a.district} / ${a.city}`,
+    a.phone,
+  ].filter(Boolean);
+  return {
+    to: order.email,
+    subject: `${brand} — Siparişiniz alındı (${order.number})`,
+    text: [
+      `Merhaba ${order.contactName},`,
+      "",
+      `${order.number} numaralı siparişiniz için ödemeniz alındı. Teşekkür ederiz!`,
+      "",
+      "Ürünler:",
+      ...lines,
+      "",
+      ...summary,
+      "",
+      "Teslimat adresi:",
+      ...address,
+      "",
+      "Siparişiniz kargoya verildiğinde ayrıca bilgilendirileceksiniz.",
+    ].join("\n"),
+  };
+}
+
+/** Ödeme alındıktan sonra sipariş tamamlanamadığında (stok/doğrulama) bilgilendirme. */
+export function orderPaymentRefundMail(
+  data: { number: string; email: string; contactName: string; refunded: boolean },
+  brand: string,
+): Mail {
+  return {
+    to: data.email,
+    subject: `${brand} — ${data.number} numaralı siparişiniz tamamlanamadı`,
+    text: [
+      `Merhaba ${data.contactName},`,
+      "",
+      `${data.number} numaralı siparişinizdeki bir ürün ödeme sırasında tükendiği için siparişiniz tamamlanamadı.`,
+      data.refunded
+        ? "Çekilen tutar kartınıza iade edildi; bankanıza bağlı olarak yansıması birkaç iş günü sürebilir."
+        : "İade işlemi otomatik tamamlanamadı; ekibimiz en kısa sürede sizinle iletişime geçecek.",
+      "",
+      "Verdiğimiz rahatsızlık için özür dileriz.",
+    ].join("\n"),
   };
 }

@@ -113,6 +113,15 @@ test("footer has 4 link columns, logo and a dynamic year", async ({ page }) => {
     await expect(footer.getByRole("heading", { name: title })).toBeVisible();
   }
   await expect(footer.getByRole("img", { name: /.+/ }).first()).toBeVisible();
+  // Yasal bağlantılar Faz 10 yer tutucu sayfalarına gider.
+  await expect(footer.getByRole("link", { name: "Mesafeli Satış Sözleşmesi" })).toHaveAttribute(
+    "href",
+    "/mesafeli-satis-sozlesmesi",
+  );
+  await expect(footer.getByRole("link", { name: "Ön Bilgilendirme Formu" })).toHaveAttribute(
+    "href",
+    "/on-bilgilendirme-formu",
+  );
   await expect(
     footer.getByText(`©${new Date().getFullYear()} Tüm Hakları Saklıdır`),
   ).toBeVisible();

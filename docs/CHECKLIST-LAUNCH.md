@@ -52,3 +52,16 @@
 - [ ] Gerçek ürünlerle son seed/içe aktarma; test siparişleri temizlendi
 - [ ] Bir gerçek düşük tutarlı ödeme + iade ile uçtan uca prova
 - [ ] İzleme ekranı açık; geri alma (rollback) planı biliniyor
+
+## F. Ödeme (Faz 10) — canlıya çıkmadan ZORUNLU
+- [ ] **`AUTH_IP_HEADER`** barındırıcının güvenilir istemci-IP başlığına ayarlandı (ör. `x-vercel-forwarded-for`, `cf-connecting-ip`). Tanımsızsa production'da kupon/checkout oran sınırı IP'yi GÜVENMEZ ve herkes için ortak sıkı kovada çalışır (kullanıcılar birbirini engeller) — uygulama bunu başlangıçta uyarıyla loglar.
+- [ ] **iyzico webhook imzası** (`X-IYZ-SIGNATURE-V3`) hesapta etkinleştirildi (entegrasyon@iyzico.com) ve webhook URL'i `https://<alan>/api/payments/iyzico/webhook` olarak tanımlandı. Canlı iyzico + production'da imzasız webhook 401 döner; imza etkin değilse webhook yedeği çalışmaz (yalnız callback kalır).
+- [ ] **`E2E_TEST_MODE` production'da TANIMSIZ** (sahte ödeme sağlayıcısı ve e-posta yakalama bunun arkasında). Sahte sağlayıcı ayrıca `NEXT_PUBLIC_SITE_URL` + `BETTER_AUTH_URL` yerel değilse ve barındırıcı işareti (VERCEL, NETLIFY, RENDER…) varsa kapalıdır, ama bu tek savunma olmamalı.
+- [ ] `IYZIPAY_BASE_URL=https://api.iyzipay.com`, `IYZIPAY_API_KEY`, `IYZIPAY_SECRET_KEY`, `NEXT_PUBLIC_SITE_URL` (https) production'da AÇIKÇA tanımlı; sandbox anahtarı canlıya karışmadı.
+- [ ] **CSP / `connect-src`, `script-src`, `frame-src`, `form-action`** iyzico alan adlarını (`*.iyzipay.com`, `*.iyzico.com`) kapsıyor (Faz 12 güvenlik başlıkları; gömülü form betiği bunlara ihtiyaç duyar) — bir allow-list olarak yönetilir, `*` değil.
+- [ ] **`PENDING_PAYMENT` temizliği:** süresi dolan (örn. > 24 saat) ödenmemiş siparişleri/ödeme kayıtlarını silen ya da iptal eden zamanlanmış iş (cron) kuruldu.
+- [ ] **`REFUND_FAILED` mutabakatı:** `Payment.refundStatus IN ('REFUND_FAILED','PENDING_REFUND')` kayıtları için günlük kontrol/uyarı; log'da `REFUND_FAILED - ELLE IADE` satırı izleniyor. Otomatik yeniden deneme yalnız aynı token'a callback/webhook tekrarında yapılır; takılı kalanlar iyzico panelinden elle iade edilir.
+- [ ] **Gerçek yasal metinler:** `/mesafeli-satis-sozlesmesi` ve `/on-bilgilendirme-formu` TASLAK yer tutucu; avukat onaylı metinle değiştirildi ve `TERMS_VERSION` (`src/lib/validators/checkout.ts`) güncellendi (siparişe onay sürümü yazılır).
+- [ ] **Sipariş e-postası sağlayıcısı** bağlandı (şu an konsol/yakalama). Bağlanana kadar teşekkür sayfası "e-posta gönderildi" demez ("iletilecektir").
+- [ ] `src/data/tr-locations.json` (üçüncü taraf, MIT) resmî il/ilçe listesiyle karşılaştırıldı (`docs/DATA-SOURCES.md`).
+- [ ] Sandbox ile başarılı / kötü kart / 3D iptal / stok yarışı / aynı callback iki kez senaryoları denendi; ardından canlıda düşük tutarlı ödeme + iade provası.

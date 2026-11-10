@@ -30,21 +30,50 @@ export type CatalogVariant = {
 
 export type Catalog = ReadonlyMap<string, CatalogVariant>;
 
+function effectiveQty(line: CartLine, variant: CatalogVariant): number {
+  const requestedQty = Math.min(Math.max(Math.trunc(line.qty), 1), MAX_LINE_QTY);
+  return variant.stock <= 0 ? requestedQty : Math.min(requestedQty, variant.stock);
+}
+
 /**
- * Çapraz satış indirimi YALNIZ şu koşulda: satır `upsellOf` ile bir ANA varyanta bağlı VE o ana
- * ürünün `upsellProductId`'si bu ürün. İstemci `upsellOf` uydurarak indirim alamaz.
+ * Çapraz satış indirimi YALNIZ şu koşullarda: (1) satır `upsellOf` ile bir ANA varyanta bağlı, (2) o ana
+ * ürünün `upsellProductId`'si bu ürün, (3) ana varyant AYNI sepette çapraz satış olmayan bir satır olarak
+ * var ve stokta, (4) bu ana varyanta bağlı indirimli adetlerin toplamı ana satırın adedini aşmıyor.
+ * Aksi halde satır normal fiyatlanır. İstemci `upsellOf` uydurarak ya da adet şişirerek indirim alamaz.
  */
-function upsellDiscountFor(line: CartLine, variant: CatalogVariant, catalog: Catalog): number {
+function upsellDiscountFor(
+  line: CartLine,
+  variant: CatalogVariant,
+  qty: number,
+  catalog: Catalog,
+  parentQty: ReadonlyMap<string, number>,
+  discountedUsed: Map<string, number>,
+): number {
   if (!line.upsellOf) return 0;
   const parent = catalog.get(line.upsellOf);
   if (!parent || !parent.product.active) return 0;
   if (parent.product.upsellProductId !== variant.product.id) return 0;
-  return parent.product.upsellDiscountPct ?? 0;
+  const pct = parent.product.upsellDiscountPct ?? 0;
+  if (pct <= 0) return 0;
+  const allowance = (parentQty.get(line.upsellOf) ?? 0) - (discountedUsed.get(line.upsellOf) ?? 0);
+  if (qty > allowance) return 0;
+  discountedUsed.set(line.upsellOf, (discountedUsed.get(line.upsellOf) ?? 0) + qty);
+  return pct;
 }
 
 export function priceCart(lines: readonly CartLine[], catalog: Catalog): CartPriceDTO {
   const priced: PricedLineDTO[] = [];
   const unavailable: CartPriceDTO["unavailable"] = [];
+
+  // Ana (çapraz satış olmayan) satırların geçerli adetleri: indirim hakkının üst sınırı.
+  const parentQty = new Map<string, number>();
+  for (const line of lines) {
+    if (line.upsellOf) continue;
+    const variant = catalog.get(line.variantId);
+    if (!variant || !variant.product.active || variant.stock <= 0) continue;
+    parentQty.set(line.variantId, (parentQty.get(line.variantId) ?? 0) + effectiveQty(line, variant));
+  }
+  const discountedUsed = new Map<string, number>();
 
   for (const line of lines) {
     const variant = catalog.get(line.variantId);
@@ -54,7 +83,10 @@ export function priceCart(lines: readonly CartLine[], catalog: Catalog): CartPri
     }
 
     const { product } = variant;
-    const discountPct = upsellDiscountFor(line, variant, catalog);
+    const requestedQty = Math.min(Math.max(Math.trunc(line.qty), 1), MAX_LINE_QTY);
+    const outOfStock = variant.stock <= 0;
+    const qty = effectiveQty(line, variant);
+    const discountPct = outOfStock ? 0 : upsellDiscountFor(line, variant, qty, catalog, parentQty, discountedUsed);
     const isUpsell = discountPct > 0;
     const unitPriceMinor = isUpsell
       ? applyPercentDiscount(product.priceMinor, discountPct)
@@ -64,10 +96,6 @@ export function priceCart(lines: readonly CartLine[], catalog: Catalog): CartPri
       isUpsell ? product.priceMinor : product.listPriceMinor,
       unitPriceMinor,
     );
-
-    const requestedQty = Math.min(Math.max(Math.trunc(line.qty), 1), MAX_LINE_QTY);
-    const outOfStock = variant.stock <= 0;
-    const qty = outOfStock ? requestedQty : Math.min(requestedQty, variant.stock);
 
     let issue: CartIssue | null = null;
     if (outOfStock) issue = "OUT_OF_STOCK";

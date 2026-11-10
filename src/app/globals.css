@@ -41,6 +41,8 @@
   --color-co-panel: #f7f7f9;
   --color-co-primary: #272727;
   --color-co-muted: #8a8b94;
+  --color-co-danger: #d10f37; /* açık yüzeyde hata METNİ (AA ≥ 4.5:1 beyaz ve panel üstünde); koyu yüzey `--color-danger` */
+  --color-co-subtle: #6b6c75; /* ödeme yardımcı METİN (AA ≥ 4.5:1 beyaz/panel üstünde); #8a8b94 yalnız placeholder/ikon */
 
   /* ── Köşe yarıçapı (varsayılan 0; yalnızca adlandırılmış istisnalar) ── */
   --radius-pill: 9999px;
@@ -128,6 +130,12 @@
   --container-auth-form: 263px; /* sol form sütunu (wf-08 A2: x=55–318) */
   --container-auth-circle: 630px; /* marka dairesi Ø (wf-08 A4) */
   --container-account: 960px; /* hesap sayfası okuma genişliği (REF-YOK) */
+
+  /* ── Faz 10: ödeme (ref 11, wf-09) ─── */
+  --container-co-col: 577px; /* ödeme yarım sütunu iç genişliği: sol pl 20 + 493 + pr 64 · sağ pl 64 + 493 + pr 20 */
+  --spacing-co-header: 67px; /* ödeme üst logo çubuğu yüksekliği (sabit; sağ panel min-h hesabı) */
+  --spacing-co-thumb-h: 64px; /* özet satır görseli 43×64 (ref 11) */
+  --container-legal: 800px; /* yasal sayfa okuma sütunu (PAGES-SPEC "Statik / diğer") */
 
   /* ── Faz 2: yazı boyutları (Tailwind ölçeğinde olmayanlar) ── */
   --text-11: 11px;

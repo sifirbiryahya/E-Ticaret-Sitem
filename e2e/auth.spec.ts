@@ -191,8 +191,9 @@ test.describe("hesap: adresler ve IDOR", () => {
     await page.locator("input[name=\"firstName\"]").fill("Ayşe");
     await page.locator("input[name=\"lastName\"]").fill("Yılmaz");
     await page.locator("input[name=\"line1\"]").fill("Atatürk Cad. No:1");
-    await page.locator("input[name=\"city\"]").fill("İstanbul");
-    await page.locator("input[name=\"district\"]").fill("Kadıköy");
+    // İl/ilçe yerleşik listeden seçilir (ilçe, il seçilince dolar).
+    await page.locator("select[name=\"city\"]").selectOption("İstanbul");
+    await page.locator("select[name=\"district\"]").selectOption("Kadıköy");
     await page.locator("input[name=\"postalCode\"]").fill("34000");
     await page.locator("input[name=\"phone\"]").fill("0532 123 45 67");
     await page.getByRole("button", { name: "Kaydet" }).click();

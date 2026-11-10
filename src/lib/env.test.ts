@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAuthEnv, parseEnv } from "./env";
+import { isFakePaymentProviderAllowed, parseAuthEnv, parseEnv, parseIyzicoEnv, parsePaymentEnv } from "./env";
 
 const DB = "postgresql://user:pass@localhost:5432/shop";
 const SECRET = "x".repeat(32);
@@ -75,5 +75,93 @@ describe("parseEnv()", () => {
     expect(() => parseEnv({ DATABASE_URL: DB, NEXT_PUBLIC_SITE_URL: "not a url" })).toThrow(
       /NEXT_PUBLIC_SITE_URL/,
     );
+  });
+});
+
+const IYZ = { IYZIPAY_API_KEY: "sandbox-key", IYZIPAY_SECRET_KEY: "sandbox-secret" };
+
+describe("parseIyzicoEnv()", () => {
+  it("defaults to the sandbox and local site", () => {
+    const env = parseIyzicoEnv(IYZ);
+    expect(env.baseUrl).toBe("https://sandbox-api.iyzipay.com");
+    expect(env.siteUrl).toBe("http://localhost:3000");
+    expect(env.live).toBe(false);
+  });
+
+  it("requires both keys", () => {
+    expect(() => parseIyzicoEnv({ IYZIPAY_API_KEY: "k" })).toThrow(/IYZIPAY_SECRET_KEY/);
+    expect(() => parseIyzicoEnv({})).toThrow(/IYZIPAY_API_KEY/);
+  });
+
+  it("strips trailing slashes and detects the live host", () => {
+    const env = parseIyzicoEnv({
+      ...IYZ,
+      IYZIPAY_BASE_URL: "https://api.iyzipay.com/",
+      NEXT_PUBLIC_SITE_URL: "https://shop.example/",
+    });
+    expect(env.baseUrl).toBe("https://api.iyzipay.com");
+    expect(env.siteUrl).toBe("https://shop.example");
+    expect(env.live).toBe(true);
+  });
+
+  it("requires explicit https urls in production", () => {
+    expect(() => parseIyzicoEnv({ ...IYZ, NODE_ENV: "production" })).toThrow(/IYZIPAY_BASE_URL/);
+    expect(() =>
+      parseIyzicoEnv({ ...IYZ, NODE_ENV: "production", IYZIPAY_BASE_URL: "https://sandbox-api.iyzipay.com" }),
+    ).toThrow(/NEXT_PUBLIC_SITE_URL/);
+    expect(() =>
+      parseIyzicoEnv({
+        ...IYZ,
+        NODE_ENV: "production",
+        IYZIPAY_BASE_URL: "http://api.iyzipay.com",
+        NEXT_PUBLIC_SITE_URL: "https://shop.example",
+      }),
+    ).toThrow(/IYZIPAY_BASE_URL/);
+    expect(
+      parseIyzicoEnv({
+        ...IYZ,
+        NODE_ENV: "production",
+        IYZIPAY_BASE_URL: "https://sandbox-api.iyzipay.com",
+        NEXT_PUBLIC_SITE_URL: "https://shop.example",
+      }).siteUrl,
+    ).toBe("https://shop.example");
+  });
+});
+
+describe("isFakePaymentProviderAllowed() / parsePaymentEnv()", () => {
+  it("is off without E2E_TEST_MODE", () => {
+    expect(isFakePaymentProviderAllowed({})).toBe(false);
+    expect(isFakePaymentProviderAllowed({ E2E_TEST_MODE: "0" })).toBe(false);
+  });
+
+  const LOCAL = { E2E_TEST_MODE: "1", NEXT_PUBLIC_SITE_URL: "http://localhost:3001", BETTER_AUTH_URL: "http://localhost:3001" };
+
+  it("is on only when both urls are EXPLICITLY local", () => {
+    expect(isFakePaymentProviderAllowed(LOCAL)).toBe(true);
+    expect(isFakePaymentProviderAllowed({ ...LOCAL, NODE_ENV: "production" })).toBe(true); // yerel `next start`
+    // varsayılana düşme yok: açıkça tanımlı olmalı
+    expect(isFakePaymentProviderAllowed({ E2E_TEST_MODE: "1" })).toBe(false);
+    expect(isFakePaymentProviderAllowed({ ...LOCAL, NEXT_PUBLIC_SITE_URL: undefined })).toBe(false);
+    expect(isFakePaymentProviderAllowed({ ...LOCAL, BETTER_AUTH_URL: "" })).toBe(false);
+    expect(isFakePaymentProviderAllowed({ ...LOCAL, NEXT_PUBLIC_SITE_URL: "https://shop.example" })).toBe(false);
+    expect(isFakePaymentProviderAllowed({ ...LOCAL, BETTER_AUTH_URL: "https://shop.example" })).toBe(false);
+  });
+
+  it("is refused on hosting platforms even with local-looking urls", () => {
+    for (const marker of ["VERCEL_ENV", "VERCEL", "NETLIFY", "RENDER", "FLY_APP_NAME", "K_SERVICE", "RAILWAY_ENVIRONMENT"]) {
+      expect(isFakePaymentProviderAllowed({ ...LOCAL, [marker]: "production" })).toBe(false);
+    }
+  });
+
+  it("never combines with the live iyzico host", () => {
+    const live = { ...LOCAL, IYZIPAY_BASE_URL: "https://api.iyzipay.com" };
+    expect(isFakePaymentProviderAllowed(live)).toBe(false);
+    expect(parsePaymentEnv({ ...live, ...IYZ }).mode).toBe("iyzico");
+  });
+
+  it("returns fake mode without keys, iyzico mode otherwise", () => {
+    expect(parsePaymentEnv(LOCAL)).toEqual({ mode: "fake", siteUrl: "http://localhost:3001" });
+    expect(parsePaymentEnv(IYZ).mode).toBe("iyzico");
+    expect(() => parsePaymentEnv({})).toThrow(/IYZIPAY_API_KEY/);
   });
 });

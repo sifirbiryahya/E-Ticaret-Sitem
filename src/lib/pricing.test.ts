@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FREE_SHIPPING_THRESHOLD_MINOR, SHIPPING_FEE_MINOR } from "@/config/shipping";
 import {
   amountToFreeShipping,
+  allocateProportionally,
   applyPercentDiscount,
   computeTotals,
   discountAmount,
@@ -149,5 +150,37 @@ describe("computeTotals()", () => {
     expect(() => computeTotals({ lines: [{ unitPriceMinor: 100, qty: 0 }] })).toThrow(RangeError);
     expect(() => computeTotals({ lines: [{ unitPriceMinor: 99.5, qty: 1 }] })).toThrow(RangeError);
     expect(() => computeTotals({ lines: [{ unitPriceMinor: -1, qty: 1 }] })).toThrow(RangeError);
+  });
+});
+
+describe("allocateProportionally()", () => {
+  it("splits proportionally and always sums to the total", () => {
+    const shares = allocateProportionally(1000, [3333, 3333, 3334]);
+    expect(shares.reduce((a, b) => a + b, 0)).toBe(1000);
+    expect(shares).toEqual([333, 333, 334]);
+  });
+
+  it("puts the rounding remainder on the last lines first", () => {
+    expect(allocateProportionally(100, [1, 1, 1], [100, 100, 100])).toEqual([33, 33, 34]);
+    expect(allocateProportionally(2, [1, 1, 1])).toEqual([0, 1, 1]);
+  });
+
+  it("returns zeros for a zero total", () => {
+    expect(allocateProportionally(0, [500, 700])).toEqual([0, 0]);
+  });
+
+  it("never exceeds the caps and spills the remainder to lines with room", () => {
+    const shares = allocateProportionally(50, [10, 90], [3, 100]);
+    expect(shares).toEqual([3, 47]);
+  });
+
+  it("throws when the total cannot fit under the caps", () => {
+    expect(() => allocateProportionally(100, [50, 50], [10, 10])).toThrow(RangeError);
+    expect(() => allocateProportionally(1, [0, 0])).toThrow(RangeError);
+  });
+
+  it("handles large amounts without precision loss", () => {
+    const shares = allocateProportionally(99_999_999, [9_999_999_00, 5_000_000_01]);
+    expect(shares.reduce((a, b) => a + b, 0)).toBe(99_999_999);
   });
 });

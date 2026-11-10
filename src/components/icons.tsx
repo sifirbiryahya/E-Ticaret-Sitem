@@ -237,3 +237,23 @@ export function MaestroIcon(props: SvgProps) {
     </CardFrame>
   );
 }
+
+/** Türkiye bayrağı (ödeme telefon alanı, ref 11). Renkler token sınıflarından (`fill-danger`, `fill-fg`). */
+export function TurkeyFlagIcon({ className, title, ...rest }: SvgProps) {
+  return (
+    <svg
+      viewBox="0 0 30 20"
+      className={cn("h-4 w-6 shrink-0", className)}
+      {...a11yProps(title)}
+      {...rest}
+    >
+      <rect width="30" height="20" className="fill-danger" />
+      <circle cx="10.5" cy="10" r="5" className="fill-fg" />
+      <circle cx="12" cy="10" r="4" className="fill-danger" />
+      <polygon
+        points="19.00,10.00 17.25,9.38 17.20,7.53 16.08,9.00 14.30,8.47 15.35,10.00 14.30,11.53 16.08,11.00 17.20,12.47 17.25,10.62"
+        className="fill-fg"
+      />
+    </svg>
+  );
+}

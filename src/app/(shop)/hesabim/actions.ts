@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import type { FormState } from "@/lib/form-state";
+import { locationErrors } from "@/lib/locations";
 import { addressSchema, idSchema, profileSchema } from "@/lib/validators/address";
 import { changePasswordSchema, fieldErrors } from "@/lib/validators/auth";
 import {
@@ -49,6 +50,12 @@ export async function saveAddressAction(_prev: FormState, formData: FormData): P
   const parsed = addressSchema.safeParse({ ...raw, isDefault });
   if (!parsed.success) {
     return { errors: fieldErrors(parsed.error), values: { ...raw, isDefault: isDefault ? "on" : "" } };
+  }
+
+  // İl/ilçe yerleşik veri setiyle eşleşmeli (ödemede kayıtlı adres doğrulanabilsin). Şema serbest metin kalır.
+  const locationIssue = locationErrors(parsed.data.city, parsed.data.district);
+  if (locationIssue) {
+    return { errors: locationIssue, values: { ...raw, isDefault: isDefault ? "on" : "" } };
   }
 
   const result = id?.success

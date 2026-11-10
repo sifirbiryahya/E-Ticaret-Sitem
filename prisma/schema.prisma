@@ -285,10 +285,18 @@ model Order {
   billingAddress  Json
   shippingCarrier String?
   trackingNumber  String?
+  /// Alıcı adı (adres JSON'u: firstName, lastName, line1, line2, postalCode, district, city, phone).
+  contactName     String      @default("")
+  /// Mesafeli satış sözleşmesi + ön bilgilendirme onayı (kanıt): zaman ve metin sürümü.
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  /// Yalnız iyzico `buyer.ip` için; hesap ekranlarında gösterilmez.
+  buyerIp         String?
   items           OrderItem[]
   payment         Payment?
   createdAt       DateTime    @default(now())
   paidAt          DateTime?
+  cancelledAt     DateTime?
 
   @@index([userId, createdAt])
 }
@@ -306,6 +314,8 @@ model OrderItem {
   imageSnapshot  String?
   unitPriceMinor Int
   qty            Int
+  isUpsell       Boolean @default(false)
+  skuSnapshot    String?
 
   @@index([orderId])
 }
@@ -317,10 +327,15 @@ model Payment {
   provider       String   @default("iyzico")
   conversationId String   @unique
   token          String?  @unique
-  status         String // INIT | SUCCESS | FAILURE
+  status         String // INIT | SUCCESS | FAILURE | STOCK_FAILED
+  paymentId      String? // iyzico paymentId (iade/iptal için)
   paidPriceMinor Int?
+  errorCode      String?
+  errorMessage   String?
+  refundStatus   String? // NONE | REFUNDED | REFUND_FAILED
   raw            Json? // iyzico yanıtı (kart verisi içermez)
   createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
 }
 
 model AuditLog {

@@ -129,3 +129,38 @@ export function computeTotals(input: {
     totalMinor: subtotalMinor - discountMinor + shippingMinor,
   };
 }
+
+/**
+ * `totalMinor`'u (ör. kupon indirimi) ağırlıklara orantılı paylaştırır. Her pay aşağı yuvarlanır
+ * (tamsayı bölme); artan kuruşlar sondan başa, `caps` sınırı içinde dağıtılır. Paylar toplamı
+ * HER ZAMAN `totalMinor`'a eşittir. `caps` verilmezse üst sınır ağırlıktır (payı ağırlığı aşamaz).
+ * iyzico sepet kalemleri toplamının `price`'a eşit olması için kullanılır.
+ */
+export function allocateProportionally(
+  totalMinor: number,
+  weights: readonly number[],
+  caps: readonly number[] = weights,
+): number[] {
+  assertMinor(totalMinor, "totalMinor");
+  if (caps.length !== weights.length) throw new RangeError("caps and weights length mismatch");
+  weights.forEach((weight) => assertMinor(weight, "weight"));
+  caps.forEach((cap) => assertMinor(cap, "cap"));
+
+  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+  if (totalMinor === 0) return weights.map(() => 0);
+  if (weightSum === 0) throw new RangeError("cannot allocate over zero weights");
+
+  // BigInt: totalMinor * weight 2^53'ü aşabilir.
+  const shares = weights.map((weight, index) =>
+    Math.min(Number((BigInt(totalMinor) * BigInt(weight)) / BigInt(weightSum)), caps[index]),
+  );
+  let remaining = totalMinor - shares.reduce((sum, share) => sum + share, 0);
+  for (let index = shares.length - 1; index >= 0 && remaining > 0; index--) {
+    const room = caps[index] - shares[index];
+    const add = Math.min(room, remaining);
+    shares[index] += add;
+    remaining -= add;
+  }
+  if (remaining > 0) throw new RangeError("total exceeds the combined caps");
+  return shares;
+}

@@ -104,6 +104,75 @@ describe("priceCart", () => {
       expect(result.lines[0]).toMatchObject({ isUpsell: false, unitPriceMinor: tl(189) });
     });
 
+    it("ana varyant sepette (çapraz satışsız satır olarak) yoksa indirim vermez", () => {
+      const result = priceCart([{ variantId: "corap", qty: 1, upsellOf: "tisort" }], catalog);
+      expect(result.lines[0]).toMatchObject({ isUpsell: false, unitPriceMinor: tl(189) });
+    });
+
+    it("ana satır yalnız çapraz satış satırıysa (kendi kendine bağ) indirim vermez", () => {
+      const result = priceCart(
+        [
+          { variantId: "tisort", qty: 1, upsellOf: "tisort" },
+          { variantId: "corap", qty: 1, upsellOf: "tisort" },
+        ],
+        catalog,
+      );
+      expect(result.lines[1]).toMatchObject({ isUpsell: false, unitPriceMinor: tl(189) });
+    });
+
+    it("indirimli adet ana satır adedini aşamaz; aşan satır normal fiyatlanır", () => {
+      const result = priceCart(
+        [
+          { variantId: "tisort", qty: 1 },
+          { variantId: "corap", qty: 3, upsellOf: "tisort" },
+        ],
+        catalog,
+      );
+      expect(result.lines[1]).toMatchObject({ isUpsell: false, unitPriceMinor: tl(189), lineTotalMinor: tl(567) });
+    });
+
+    it("ana adedi kadar çapraz satış adedi indirim alır", () => {
+      const result = priceCart(
+        [
+          { variantId: "tisort", qty: 2 },
+          { variantId: "corap", qty: 2, upsellOf: "tisort" },
+        ],
+        catalog,
+      );
+      expect(result.lines[1]).toMatchObject({ isUpsell: true, unitPriceMinor: tl(132.3), qty: 2 });
+    });
+
+    it("aynı ana varyanta bağlı birden çok çapraz satış satırı hakkı paylaşır", () => {
+      const sockL = variant("corap-l", {
+        id: "prod-corap",
+        priceMinor: tl(189),
+        listPriceMinor: tl(189),
+        sizeLabel: "L",
+      });
+      const result = priceCart(
+        [
+          { variantId: "tisort", qty: 1 },
+          { variantId: "corap", qty: 1, upsellOf: "tisort" },
+          { variantId: "corap-l", qty: 1, upsellOf: "tisort" },
+        ],
+        catalogOf(main, sock, sockL),
+      );
+      expect(result.lines[1].isUpsell).toBe(true);
+      expect(result.lines[2]).toMatchObject({ isUpsell: false, unitPriceMinor: tl(189) });
+    });
+
+    it("ana varyant tükenmişse çapraz satış indirimi verilmez", () => {
+      const soldOutMain = variant("tisort", { upsellProductId: "prod-corap", upsellDiscountPct: 30, stock: 0 });
+      const result = priceCart(
+        [
+          { variantId: "tisort", qty: 1 },
+          { variantId: "corap", qty: 1, upsellOf: "tisort" },
+        ],
+        catalogOf(soldOutMain, sock),
+      );
+      expect(result.lines[1]).toMatchObject({ isUpsell: false, unitPriceMinor: tl(189) });
+    });
+
     it("bağsız aynı ürün normal fiyatlanır", () => {
       const result = priceCart([{ variantId: "corap", qty: 2 }], catalog);
       expect(result.lines[0]).toMatchObject({ isUpsell: false, lineTotalMinor: tl(378) });

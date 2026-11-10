@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { saveAddressAction } from "@/app/(shop)/hesabim/actions";
 import { FormMessage, submitClass } from "@/components/auth/auth-shell";
-import { Checkbox, UnderlineInput } from "@/components/ui/field";
+import { Checkbox, Select, UnderlineInput } from "@/components/ui/field";
 import { initialFormState } from "@/lib/form-state";
+import { districtsOf, isValidLocation, isValidProvince, provinceNames } from "@/lib/locations";
 import type { AddressDto } from "@/server/addresses";
 
 /** Adres ekle / düzenle (REF-YOK, türetildi). Alanlar sunucu hatasında geri doldurulur. */
@@ -14,6 +15,15 @@ export function AddressForm({ address }: { address?: AddressDto }) {
   const v = (key: string, fallback: string | null | undefined) => state.values?.[key] ?? fallback ?? "";
   const e = state.errors ?? {};
   const defaultChecked = state.values ? state.values.isDefault === "on" : (address?.isDefault ?? false);
+
+  // İl/ilçe yerleşik listeden seçilir. Eski serbest metin kayıt listede yoksa alan boş gelir ve yeniden seçtirilir.
+  const savedCity = v("city", address?.city);
+  const savedDistrict = v("district", address?.district);
+  const [city, setCity] = useState(isValidProvince(savedCity) ? savedCity : "");
+  const [district, setDistrict] = useState(isValidLocation(savedCity, savedDistrict) ? savedDistrict : "");
+  const needsReselect = Boolean(savedCity || savedDistrict) && !isValidLocation(savedCity, savedDistrict);
+  const provinceOptions = provinceNames().map((name) => ({ value: name, label: name }));
+  const districtOptions = districtsOf(city).map((name) => ({ value: name, label: name }));
 
   return (
     <form action={action} noValidate className="flex max-w-md flex-col gap-3">
@@ -60,23 +70,40 @@ export function AddressForm({ address }: { address?: AddressDto }) {
         error={e.line2}
       />
       <div className="grid grid-cols-2 gap-4">
-        <UnderlineInput
+        <Select
+          variant="underline"
           label="İl"
           name="city"
           autoComplete="address-level1"
-          defaultValue={v("city", address?.city)}
           required
+          placeholder="İl seçin"
+          options={provinceOptions}
+          value={city}
+          onChange={(event) => {
+            setCity(event.target.value);
+            setDistrict("");
+          }}
           error={e.city}
         />
-        <UnderlineInput
+        <Select
+          variant="underline"
           label="İlçe"
           name="district"
           autoComplete="address-level2"
-          defaultValue={v("district", address?.district)}
           required
+          placeholder={city ? "İlçe seçin" : "Önce il seçin"}
+          options={districtOptions}
+          disabled={!city}
+          value={district}
+          onChange={(event) => setDistrict(event.target.value)}
           error={e.district}
         />
       </div>
+      {needsReselect ? (
+        <p role="status" className="text-13 text-fg-muted">
+          Kayıtlı il/ilçe bilgisi güncel listeyle eşleşmiyor; lütfen yeniden seçin.
+        </p>
+      ) : null}
       <div className="grid grid-cols-2 gap-4">
         <UnderlineInput
           label="Posta Kodu"

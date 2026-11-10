@@ -26,11 +26,11 @@ bu tabloya satır eklenir. `.npmrc` içinde `save-exact=true` bulunur.
 | better-auth | 1.7.18 | peer: next ^16, prisma ^7 ✓ (Auth.js/NextAuth yeni projede önerilmez). Faz 9'da kuruldu (`--save-exact`). Paket CLI içermez (`auth` ayrı paket, kurulmadı) → şema `prisma/schema.prisma`'ya elle yazıldı |
 | zod | 4.6.7 | |
 | zustand | 5.1.0 | sepet istemci durumu |
-| react-hook-form + @hookform/resolvers | 7.91.0 + 7.0.3 | resolvers peer: zod ^3.25 \|\| ^4 ✓ |
+| react-hook-form + @hookform/resolvers | 7.91.0 + 7.0.3 | resolvers peer: zod ^3.25 \|\| ^4 ✓; RHF peer react ^19 ✓. Kuruldu (Faz 10, `--save-exact`, kullanıcı onayıyla); ödeme adres adımı |
 | embla-carousel-react | 8.6.0 | hero / yorum / ürün carousel. Faz 5'te kuruldu (`--save-exact`; peer react ^19 ✓). Autoplay eklentisi YOK → hero otomatik oynatma kendi `setInterval`'imizle |
 | lucide-react | 1.70.0 | ikonlar (referans ikonlara en yakın set) |
 | clsx · tailwind-merge · class-variance-authority | 2.1.1 · 3.7.0 · 0.7.1 | `cn()` + varyantlar |
-| iyzipay | 2.0.71 | resmi iyzico Node istemcisi |
+| iyzipay | 2.0.71 | resmi iyzico Node istemcisi. Faz 10'da kuruldu (`--save-exact`, 2026-11-10; `npm view iyzipay@2.0.71 peerDependencies engines` → ikisi de boş; tek bağımlılık `postman-request@2.88.1-postman.51`, lisans MIT). Pakette TİP YOK ve `@types/iyzipay` (2.0.3) kurulmadı → yerel bildirim `src/types/iyzipay.d.ts`. Kaynak dosyaları `fs.readdirSync` + `require` ile yüklediği için `next.config.ts` → `serverExternalPackages: ["iyzipay"]`; yalnız `src/lib/payments/iyzico.ts` içinde dinamik `import()` ile yüklenir. Sandbox anahtarlarıyla canlı doğrulama HENÜZ yapılmadı (yalnız birim test + sahte sağlayıcı) |
 | sanitize-html | 2.18.1 | ürün açıklaması HTML temizleme. Faz 7'de kuruldu (`--save-exact`; peer yok, Node ≥ 22.12 ✓). Yerleşik tip yok |
 | @types/sanitize-html | 2.16.2 | sanitize-html tipleri (devDependency; 2.18.x için ayrı sürüm yok, npm'deki en güncel). Faz 7'de kullanıcı onayıyla eklendi |
 | vitest | **4.1.12** | 5.x Node ≥ 22.12 ister; 4.x daha geniş uyumlu. Yalnızca node ortamı |

@@ -132,6 +132,9 @@ test.describe("PDP", () => {
     await page.getByRole("radio", { name: "M", exact: true }).click();
     await buyButton(page).click();
     await expect(page).toHaveURL(/\/odeme$/);
+    // Ödeme sayfası artık gerçek (404 değil): adres adımı açık, sepetteki ürün özette.
+    await expect(page.getByRole("heading", { level: 2, name: "Adres" })).toBeVisible();
+    await expect(page.getByText("Oversize Tshirt Siyah").first()).toBeAttached();
   });
 
   test("gallery: arrows and keyboard change the active image", async ({ page }, testInfo) => {
