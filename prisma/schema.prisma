@@ -294,11 +294,14 @@ model Order {
   buyerIp         String?
   items           OrderItem[]
   payment         Payment?
+  /// Yönetici notu (iptal/iade gerekçesi vb.); müşteriye gösterilmez.
+  adminNote       String?
   createdAt       DateTime    @default(now())
   paidAt          DateTime?
   cancelledAt     DateTime?
 
   @@index([userId, createdAt])
+  @@index([status, createdAt])
 }
 
 /// SNAPSHOT: ürün sonradan değişse de sipariş değişmez.
@@ -348,4 +351,5 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+  @@index([actorId, createdAt])
 }

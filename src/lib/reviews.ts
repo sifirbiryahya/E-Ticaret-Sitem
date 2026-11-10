@@ -38,3 +38,10 @@ export function reviewPageWindow(current: number, totalPages: number, size = 3):
   const start = Math.min(Math.max(current - Math.floor(count / 2), 1), totalPages - count + 1);
   return Array.from({ length: count }, (_, i) => start + i);
 }
+
+/** Onaylı yorum puanlarından ürün özeti (`Product.ratingAvg/ratingCount`); 2 ondalık. Yorum yoksa ortalama `null`. */
+export function ratingStats(ratings: readonly number[]): { ratingAvg: number | null; ratingCount: number } {
+  if (ratings.length === 0) return { ratingAvg: null, ratingCount: 0 };
+  const sum = ratings.reduce((total, rating) => total + rating, 0);
+  return { ratingAvg: Math.round((sum / ratings.length) * 100) / 100, ratingCount: ratings.length };
+}

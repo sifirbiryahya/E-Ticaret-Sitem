@@ -90,6 +90,8 @@ RESEND_API_KEY=            # opsiyonel
 - Erişilebilirlik: `@axe-core/playwright` ana sayfa, liste, PDP, sepet, ödeme.
 - CI (GitHub Actions): `npm ci` → `check` → `build` → e2e (opsiyonel).
 
+**Faz 11 uygulaması (yönetim):** `app/(admin)/yonetim/**` ayrı route grubu (mağaza header/footer yok); layout `requireAdmin()` + her sayfa/action'da yeniden `requireAdmin()`; route handler'lar `adminApiGuard` (Origin + 401/403). Her yazma `$transaction` içinde değişiklik + `writeAudit` (`server/audit.ts`); farklar saf `lib/admin/audit-diff.ts`. Saf mantık `lib/admin/*` (şemalar, durum makinesi, görsel kuralları, SigV4) Vitest'li. Vitrin tazeleme tek yerde `server/revalidate.ts` (`revalidatePath("/", "layout")`). Görsel yükleme iki aşamalı: `/api/yonetim/gorsel/imza` (R2 ön imzalı PUT ya da yerel PUT) → `tamamla` (sharp ile gerçek doğrulama + LQIP). Depolama kipleri `r2` / `local` (yalnız geliştirme) / `disabled` (`lib/env.ts parseStorageEnv`). İlk yönetici `npm run admin:grant`. `User.role` hâlâ düz string (`isAdminRole` tek karar noktası).
+
 ## 8. Performans bütçesi
 LCP < 2.5 s (4G, orta cihaz) · CLS < 0.1 · INP < 200 ms · ilk yük JS < 180 KB gz (ana sayfa).
 Hero görseli `priority`, diğerleri lazy + blur placeholder; fontlar `next/font` (self-host); Embla/Zustand dışında ağır kütüphane yok.

@@ -19,6 +19,9 @@ reference/
 # generated code (Prisma 7 client output)
 src/generated/
 
+# yerel görsel yüklemeleri (yalnız geliştirme; canlıda R2)
+.uploads/
+
 # QA artifacts (screenshots, diff reports)
 .qa/
 .playwright-mcp/

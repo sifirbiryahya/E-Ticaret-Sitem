@@ -38,6 +38,12 @@ export const buttonVariants = cva(
         /** Ödeme: co-primary zemin, radius-co, cümle düzeni. */
         checkout:
           "h-field-co w-full rounded-co bg-co-primary text-15 font-semibold text-fg",
+        /** Yönetim paneli (REF-YOK): kompakt birincil / ikincil / tehlike / sade. */
+        admin: "h-10 px-4 bg-fg text-sm font-bold text-header",
+        "admin-outline":
+          "h-10 px-4 border border-surface-line bg-surface-2 text-sm font-semibold text-fg",
+        "admin-danger": "h-10 px-4 bg-danger text-sm font-bold text-fg",
+        "admin-ghost": "h-10 px-3 text-sm font-semibold text-fg-muted hover:text-fg",
         /** "Google ile giriş yap": pill, 1 px beyaz çerçeve. */
         "outline-pill":
           "min-h-hit rounded-pill border border-fg bg-transparent px-6 py-2 text-13 font-bold text-fg",

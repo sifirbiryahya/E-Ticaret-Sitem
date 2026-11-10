@@ -220,3 +220,75 @@ export function getPaymentEnv(): PaymentEnv {
 export function getIyzicoEnv(): IyzicoEnv {
   return parseIyzicoEnv(process.env);
 }
+
+/**
+ * Görsel depolama (Faz 11). Üç kip:
+ *  - `r2`: S3 uyumlu (Cloudflare R2) — 5 değişkenin HEPSİ tanımlı. Bir kısmı tanımlıysa fırlatır (yarım yapılandırma).
+ *  - `local`: yerel disk (`.uploads/`) — yalnız geliştirme ve yerel e2e (aynı sıkı koruma: `isFakePaymentProviderAllowed`).
+ *  - `disabled`: production'da anahtar yoksa; yükleme 503 verir (yerel diske ASLA düşmez).
+ */
+const S3_KEYS = ["S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_PUBLIC_URL"] as const;
+
+const storageSchema = z.object({
+  S3_ENDPOINT: z.url({ error: "S3_ENDPOINT geçerli bir adres olmalı" }),
+  S3_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, { error: "S3_BUCKET geçerli bir kova adı olmalı" }),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(1),
+  S3_PUBLIC_URL: z.url({ error: "S3_PUBLIC_URL geçerli bir adres olmalı" }),
+});
+
+export type StorageEnv =
+  | {
+      mode: "r2";
+      /** Sonunda `/` yok. */
+      endpoint: string;
+      bucket: string;
+      accessKeyId: string;
+      secretAccessKey: string;
+      /** Sonunda `/` yok; yüklenen nesnelerin herkese açık tabanı. */
+      publicUrl: string;
+    }
+  | { mode: "local" }
+  | { mode: "disabled" };
+
+export function parseStorageEnv(source: Record<string, string | undefined>): StorageEnv {
+  const cleaned = cleanSource(source);
+  const present = S3_KEYS.filter((key) => cleaned[key]);
+  if (present.length === 0) {
+    const localOk = source.NODE_ENV !== "production" || isFakePaymentProviderAllowed(source);
+    return localOk ? { mode: "local" } : { mode: "disabled" };
+  }
+  if (present.length !== S3_KEYS.length) {
+    const missing = S3_KEYS.filter((key) => !cleaned[key]).join(", ");
+    throw new Error(`Geçersiz depolama ortam değişkenleri → yarım yapılandırma, eksik: ${missing}`);
+  }
+  const result = storageSchema.safeParse(cleaned);
+  if (!result.success) {
+    const problems = result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
+    throw new Error(`Geçersiz depolama ortam değişkenleri → ${problems}`);
+  }
+  const endpoint = stripTrailingSlashes(result.data.S3_ENDPOINT);
+  const publicUrl = stripTrailingSlashes(result.data.S3_PUBLIC_URL);
+  if (source.NODE_ENV === "production") {
+    if (new URL(endpoint).protocol !== "https:" || new URL(publicUrl).protocol !== "https:") {
+      throw new Error("Geçersiz depolama ortam değişkenleri → S3_ENDPOINT / S3_PUBLIC_URL: production'da https gerekli");
+    }
+  }
+  return {
+    mode: "r2",
+    endpoint,
+    bucket: result.data.S3_BUCKET,
+    accessKeyId: result.data.S3_ACCESS_KEY_ID,
+    secretAccessKey: result.data.S3_SECRET_ACCESS_KEY,
+    publicUrl,
+  };
+}
+
+let cachedStorage: StorageEnv | undefined;
+
+export function getStorageEnv(): StorageEnv {
+  cachedStorage ??= parseStorageEnv(process.env);
+  return cachedStorage;
+}

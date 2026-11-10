@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
+import { isAdminRole } from "@/lib/admin/roles";
 
 /** İstek başına tek DB sorgusu (`cache`). Oturum yoksa `null`. */
 export const getSession = cache(async () => {
@@ -25,6 +26,12 @@ export async function requireUser(next = "/hesabim") {
 export async function requireAdmin() {
   const session = await getSession();
   if (!session) redirect("/giris?next=%2Fyonetim");
-  if (session.user.role !== "ADMIN") notFound();
+  if (!isAdminRole(session.user.role)) notFound();
   return session;
+}
+
+/** Route handler için: yönlendirme/404 yok; yönetici değilse `null` (çağıran 401/403 döner). */
+export async function getAdminSession() {
+  const session = await getSession();
+  return session && isAdminRole(session.user.role) ? session : null;
 }

@@ -18,6 +18,43 @@ export function tl(amount: number): number {
   return sign * Math.round((Math.abs(amount) + Number.EPSILON) * 100);
 }
 
+/** Yönetim formunda kabul edilen en yüksek tutar (TL). Yanlışlıkla fazladan sıfır girişini engeller. */
+export const MAX_TL_INPUT = 1_000_000;
+
+/**
+ * Yönetim paneli fiyat girişi (metin) → kuruş. Kabul: `1249`, `1249,5`, `1.249,50`, `1249.50`, `₺ 1.249`.
+ * Belirsiz ya da geçersiz giriş (`1,249.50`, negatif, harf, 3+ ondalık, 0, üst sınır) → `null`.
+ * `.` yalnız binlik (`1.249`, her grup 3 hane) ya da 1–2 haneli ondalık (`12.5`) olarak okunur.
+ */
+export function parseTlInput(text: string): number | null {
+  const raw = text.replace(/[₺\s]/g, "");
+  if (raw === "") return null;
+  let normalized: string;
+  if (raw.includes(",")) {
+    if (!/^\d{1,3}(\.\d{3})*,\d{1,2}$|^\d+,\d{1,2}$/.test(raw)) return null;
+    normalized = raw.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(raw)) {
+    normalized = raw.replace(/\./g, "");
+  } else if (/^\d+(\.\d{1,2})?$/.test(raw)) {
+    normalized = raw;
+  } else {
+    return null;
+  }
+  const amount = Number(normalized);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_TL_INPUT) return null;
+  return tl(amount);
+}
+
+/** Kuruş → form girdisi ("124950" → "1249,50"; tam liralarda "1249"). Binlik ayracı yok (düzenlemeyi kolaylaştırır). */
+export function minorToTlInput(minor: number): string {
+  if (!Number.isInteger(minor) || minor < 0) {
+    throw new RangeError("minorToTlInput(): minor must be a non-negative integer (kuruş)");
+  }
+  const whole = Math.trunc(minor / 100);
+  const cents = minor % 100;
+  return cents === 0 ? String(whole) : `${whole},${String(cents).padStart(2, "0")}`;
+}
+
 function groupThousands(digits: string, separator: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 }

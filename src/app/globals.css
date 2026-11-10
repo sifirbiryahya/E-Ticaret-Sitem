@@ -131,6 +131,11 @@
   --container-auth-circle: 630px; /* marka dairesi Ø (wf-08 A4) */
   --container-account: 960px; /* hesap sayfası okuma genişliği (REF-YOK) */
 
+  /* ── Faz 11: yönetim paneli (REF-YOK, türetildi) ─── */
+  --container-admin: 1280px; /* içerik azami genişliği (tablolar için) */
+  --spacing-admin-nav: 240px; /* ≥1024 px sol menü sütunu */
+  --spacing-admin-field: 44px; /* form girdisi yüksekliği (dokunma hedefi) */
+
   /* ── Faz 10: ödeme (ref 11, wf-09) ─── */
   --container-co-col: 577px; /* ödeme yarım sütunu iç genişliği: sol pl 20 + 493 + pr 64 · sağ pl 64 + 493 + pr 20 */
   --spacing-co-header: 67px; /* ödeme üst logo çubuğu yüksekliği (sabit; sağ panel min-h hesabı) */

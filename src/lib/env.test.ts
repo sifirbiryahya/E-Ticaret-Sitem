@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isFakePaymentProviderAllowed, parseAuthEnv, parseEnv, parseIyzicoEnv, parsePaymentEnv } from "./env";
+import {
+  isFakePaymentProviderAllowed,
+  parseAuthEnv,
+  parseEnv,
+  parseIyzicoEnv,
+  parsePaymentEnv,
+  parseStorageEnv,
+} from "./env";
 
 const DB = "postgresql://user:pass@localhost:5432/shop";
 const SECRET = "x".repeat(32);
@@ -163,5 +170,58 @@ describe("isFakePaymentProviderAllowed() / parsePaymentEnv()", () => {
     expect(parsePaymentEnv(LOCAL)).toEqual({ mode: "fake", siteUrl: "http://localhost:3001" });
     expect(parsePaymentEnv(IYZ).mode).toBe("iyzico");
     expect(() => parsePaymentEnv({})).toThrow(/IYZIPAY_API_KEY/);
+  });
+});
+
+describe("parseStorageEnv", () => {
+  const full = {
+    S3_ENDPOINT: "https://acc.r2.cloudflarestorage.com/",
+    S3_BUCKET: "magaza-gorseller",
+    S3_ACCESS_KEY_ID: "id",
+    S3_SECRET_ACCESS_KEY: "secret",
+    S3_PUBLIC_URL: "https://cdn.ornek.com/",
+  };
+  it("geliştirmede anahtar yoksa yerel kip", () => {
+    expect(parseStorageEnv({ NODE_ENV: "development" })).toEqual({ mode: "local" });
+    expect(parseStorageEnv({})).toEqual({ mode: "local" });
+  });
+  it("production'da anahtar yoksa yükleme kapalı (yerel diske düşmez)", () => {
+    expect(parseStorageEnv({ NODE_ENV: "production" })).toEqual({ mode: "disabled" });
+  });
+  it("production'da yerel e2e (sıkı koruma sağlanıyorsa) yerel kip", () => {
+    expect(
+      parseStorageEnv({
+        NODE_ENV: "production",
+        E2E_TEST_MODE: "1",
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3001",
+        BETTER_AUTH_URL: "http://localhost:3001",
+      }),
+    ).toEqual({ mode: "local" });
+    expect(parseStorageEnv({ NODE_ENV: "production", E2E_TEST_MODE: "1", VERCEL: "1" })).toEqual({ mode: "disabled" });
+  });
+  it("tam yapılandırma r2 kipi; sondaki / atılır", () => {
+    const env = parseStorageEnv({ ...full, NODE_ENV: "production" });
+    expect(env).toMatchObject({
+      mode: "r2",
+      endpoint: "https://acc.r2.cloudflarestorage.com",
+      publicUrl: "https://cdn.ornek.com",
+      bucket: "magaza-gorseller",
+    });
+  });
+  it("yarım yapılandırma değişken adlarını söyler, değerleri değil", () => {
+    expect(() => parseStorageEnv({ S3_BUCKET: "magaza-gorseller", S3_ACCESS_KEY_ID: "gizli-id" })).toThrow(/S3_ENDPOINT/);
+    try {
+      parseStorageEnv({ S3_BUCKET: "magaza-gorseller", S3_ACCESS_KEY_ID: "gizli-id" });
+    } catch (error) {
+      expect(String(error)).not.toContain("gizli-id");
+    }
+  });
+  it("production'da http endpoint reddedilir", () => {
+    expect(() =>
+      parseStorageEnv({ ...full, S3_ENDPOINT: "http://acc.example.com", NODE_ENV: "production" }),
+    ).toThrow(/https/);
+  });
+  it("geçersiz kova adı reddedilir", () => {
+    expect(() => parseStorageEnv({ ...full, S3_BUCKET: "Büyük Harf" })).toThrow(/S3_BUCKET/);
   });
 });

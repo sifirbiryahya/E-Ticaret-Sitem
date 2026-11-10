@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discountPercent, formatTRY, minorToDecimalString, tl } from "./money";
+import { discountPercent, formatTRY, minorToDecimalString, minorToTlInput, parseTlInput, tl } from "./money";
 
 describe("discountPercent()", () => {
   it("computes the rounded percentage", () => {
@@ -97,5 +97,46 @@ describe("minorToDecimalString()", () => {
   it("rejects negative or fractional input", () => {
     expect(() => minorToDecimalString(-1)).toThrow(RangeError);
     expect(() => minorToDecimalString(1.5)).toThrow(RangeError);
+  });
+});
+
+describe("parseTlInput", () => {
+  it.each([
+    ["1249", 124900],
+    ["1249,5", 124950],
+    ["1.249,50", 124950],
+    ["1249.50", 124950],
+    ["1.249", 124900],
+    ["₺ 49,90", 4990],
+    ["12.5", 1250],
+    ["0,99", 99],
+  ])("%s → %i kuruş", (input, expected) => {
+    expect(parseTlInput(input)).toBe(expected);
+  });
+  it.each(["", "abc", "0", "0,00", "-5", "1,249.50", "12,345", "1..2", "1.2.3", "10000000", "1e3"])(
+    "geçersiz/belirsiz giriş %j → null",
+    (input) => {
+      expect(parseTlInput(input)).toBeNull();
+    },
+  );
+  it("1.005 gibi ikili kayma yaşamaz", () => {
+    expect(parseTlInput("1,01")).toBe(101);
+  });
+});
+
+describe("minorToTlInput", () => {
+  it("tam liralarda ondalık göstermez, kuruşta 2 hane", () => {
+    expect(minorToTlInput(124900)).toBe("1249");
+    expect(minorToTlInput(124950)).toBe("1249,50");
+    expect(minorToTlInput(5)).toBe("0,05");
+  });
+  it("parseTlInput ile gidiş-dönüş", () => {
+    for (const minor of [1, 99, 100, 4990, 124950, 99999900]) {
+      expect(parseTlInput(minorToTlInput(minor))).toBe(minor);
+    }
+  });
+  it("negatif/tam sayı olmayan reddedilir", () => {
+    expect(() => minorToTlInput(-1)).toThrow(RangeError);
+    expect(() => minorToTlInput(1.5)).toThrow(RangeError);
   });
 });

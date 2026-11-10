@@ -65,3 +65,17 @@
 - [ ] **Sipariş e-postası sağlayıcısı** bağlandı (şu an konsol/yakalama). Bağlanana kadar teşekkür sayfası "e-posta gönderildi" demez ("iletilecektir").
 - [ ] `src/data/tr-locations.json` (üçüncü taraf, MIT) resmî il/ilçe listesiyle karşılaştırıldı (`docs/DATA-SOURCES.md`).
 - [ ] Sandbox ile başarılı / kötü kart / 3D iptal / stok yarışı / aynı callback iki kez senaryoları denendi; ardından canlıda düşük tutarlı ödeme + iade provası.
+
+## G. Yönetim paneli (Faz 11) — canlıya çıkmadan ZORUNLU
+- [ ] **İlk yönetici:** siteden üye olup e-postayı doğruladıktan sonra sunucuda `npm run admin:grant -- <eposta>` (rol istemciden atanamaz; betik oturumları kapatır ve AuditLog'a yazar). Gereksiz yönetici hesabı yok; ayrılan yönetici `--revoke` ile düşürüldü.
+- [ ] **Görsel depolama (R2/S3):** `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` (hepsi https) production'da tanımlı. Eksikse yükleme 503 verir — yerel diske ASLA düşmez (`parseStorageEnv`). Anahtar yalnız bu kovaya yazma yetkili olmalı.
+- [ ] **Kova CORS:** yönetim alan adından `PUT` + `Content-Type` başlığına izin ver (tarayıcı ön imzalı URL'ye doğrudan yükler). Kova herkese okunur (`S3_PUBLIC_URL`) ama yazma kapalı.
+- [ ] **Kova yaşam döngüsü:** `tamamla` adımında reddedilen/yetim nesneler silinmez (ön imzalı yazma sunucudan silinemez); `products/` ve `collections/` altında yetim temizliği için yaşam döngüsü kuralı önerilir.
+- [ ] **CSP:** `img-src` `S3_PUBLIC_URL` alan adını içeriyor (Faz 12 güvenlik başlıkları); `next.config.ts` `images.remotePatterns` aynı alan adından türer (build/başlatma anında okunur).
+- [ ] **`.uploads/` ve `/api/gorsel/yerel`** yalnız geliştirme/yerel e2e içindir; production'da bu uçlar 404 verir (depolama kipi `r2`/`disabled`).
+- [ ] **Gerçek iade:** panelde "İade edildi" yalnızca KAYIT tutar; iyzico'da iadeyi başlatmaz. İade, sandbox doğrulaması sonrası otomasyona bağlanana kadar iyzico panelinden elle yapılır (Faz 10 sandbox doğrulaması hâlâ AÇIK).
+- [ ] **"Kargolandı" e-postası** yok (e-posta sağlayıcısı bağlı değil); müşteriye takip no şimdilik hesabından görünür.
+- [ ] `/api/urunler` ve `/api/ara` `s-maxage=30, stale-while-revalidate=30`: yönetimden yapılan değişiklik listeleme API'sinde en geç ≈ 1 dk içinde görünür (ana sayfa/PDP/kategori anında; `revalidatePath("/", "layout")`).
+- [ ] **Yönetici hesabını KENDİN aç:** `admin:grant` yalnız e-posta doğrulamasına bakar. Başkası o e-postayla önceden kayıt olduysa (pre-hijack) hesap onun parolasıyla "doğrulanmış" olabilir → yönetici adayı hesabı bizzat oluşturup doğrulamalı, sonra yetkilendirilmeli; şüphede parola sıfırlatılır.
+- [ ] **Yönetici oturumu (Faz 12):** oturum 30 gün (Better Auth varsayılanı), hesap bazlı giriş sınırı ve 2FA/"fresh session" yok. Yönetim için daha kısa oturum (8–12 saat) + yeniden doğrulama + `X-Frame-Options: DENY` / `frame-ancestors 'none'` (onay penceresi ve durum düğmeleri clickjacking'e açık olmasın) eklenmeli.
+- [ ] **Ön imzalı PUT penceresi (300 sn):** `tamamla` doğrulamasından sonra aynı URL ile nesne yeniden yazılabilir (yalnız yetkili yönetici, XSS yok: `Content-Type` imzalı). Kova yaşam döngüsü + gerekirse nesne hash/ETag kaydı (Faz 12).

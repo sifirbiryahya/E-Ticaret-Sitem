@@ -17,6 +17,8 @@ export type RateLimitRule = { scope: string; windowSeconds: number; max: number 
 export const RATE_RULES = {
   coupon: { scope: "coupon", windowSeconds: 60, max: 10 },
   checkoutSession: { scope: "checkout-session", windowSeconds: 600, max: 10 },
+  /** Yönetim görsel yükleme (kullanıcı başına; imza + tamamlama istekleri). */
+  adminUpload: { scope: "admin-upload", windowSeconds: 60, max: 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterSeconds: number };

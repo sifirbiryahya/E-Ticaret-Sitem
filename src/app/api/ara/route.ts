@@ -12,7 +12,7 @@ export async function GET(request: Request) {
 
   try {
     const result = await getSearchSuggestions(parsed.data.q);
-    return NextResponse.json(result, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
+    return NextResponse.json(result, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" } });
   } catch {
     return NextResponse.json({ error: "Arama yapılamadı" }, { status: 500 });
   }

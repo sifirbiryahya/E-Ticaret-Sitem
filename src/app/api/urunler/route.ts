@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       cursor: scope.data.imlec,
       limit: PAGE_SIZE,
     });
-    return NextResponse.json(result, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
+    return NextResponse.json(result, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=30" } });
   } catch {
     return NextResponse.json({ error: "Ürünler yüklenemedi" }, { status: 500 });
   }
