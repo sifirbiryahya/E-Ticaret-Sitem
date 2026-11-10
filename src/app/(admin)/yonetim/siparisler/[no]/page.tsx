@@ -177,7 +177,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ no:
               </dd>
               {order.payment?.paymentId ? (
                 <>
-                  <dt className="mt-2 text-13 text-fg-muted">iyzico paymentId</dt>
+                  <dt className="mt-2 text-13 text-fg-muted">Ödeme kimliği</dt>
                   <dd className="break-all">{order.payment.paymentId}</dd>
                 </>
               ) : null}

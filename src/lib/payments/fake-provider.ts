@@ -1,30 +1,44 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { getAuthEnv } from "@/lib/env";
 import { minorToDecimalString } from "@/lib/money";
+import { createDemoToken, readDemoToken } from "./demo-token";
 import type { IyzicoRetrieveResult } from "./iyzico-result";
 import type { CheckoutFormRequest, PaymentProvider } from "./provider";
 
 /**
- * Sahte ödeme sağlayıcısı — YALNIZ e2e (`E2E_TEST_MODE=1` + yerel adresler; bkz. `isFakePaymentProviderAllowed`).
- * Hiçbir ağ çağrısı yapmaz. Sahte "ödeme formu" callback'e token POST eden bir düğmedir.
- * Başarısızlık simülasyonu: alıcı soyadı `ODEMEHATA` ise token `_fail` ile biter ve `retrieve` ödeme hatası döner.
- * Durum bellektedir (tek süreç); sunucu yeniden başlarsa bilinmeyen token → başarısız.
+ * Sahte/demo ödeme sağlayıcısı. İki durumda seçilir (bkz. `getPaymentEnv`):
+ *  - e2e: `E2E_TEST_MODE=1` + yerel adresler;
+ *  - demo site: `PAYMENT_PROVIDER=demo` (barındırıcıda da çalışır).
+ * Hiçbir ağ çağrısı ve KART BİLGİSİ yoktur. "Ödeme formu", callback'e imzalı token POST eden bir düğmedir.
+ * Token DURUMSUZ ve imzalıdır (`demo-token.ts`): sunucusuz/çok örnekli barındırmada da doğrulanır.
+ * Başarısızlık simülasyonu: alıcı soyadı `ODEMEHATA` ise token "fail" işaretlidir ve `retrieve` ödeme hatası döner.
  */
 
-type FakeSession = { orderNumber: string; priceMinor: number; fail: boolean };
-const globalForFake = globalThis as unknown as { __fakeIyzico?: Map<string, FakeSession> };
-const sessions: Map<string, FakeSession> = (globalForFake.__fakeIyzico ??= new Map());
-
 export const FAKE_FAIL_SURNAME = "ODEMEHATA";
+
+const DEMO_NOTICE =
+  `<p data-demo-notice class="mb-3 text-13 text-co-subtle">` +
+  `<strong class="text-co-primary">TEST MODU:</strong> gerçek ödeme alınmaz ve kart bilgisi istenmez. ` +
+  `Başarısız ödemeyi denemek için teslimat adımında soyadı olarak <strong>${FAKE_FAIL_SURNAME}</strong> yazın.` +
+  `</p>`;
+
+function secret(): string {
+  return getAuthEnv().BETTER_AUTH_SECRET;
+}
 
 export function createFakeProvider(): PaymentProvider {
   return {
     async initializeCheckoutForm(request: CheckoutFormRequest) {
-      const fail = request.buyer.surname === FAKE_FAIL_SURNAME;
-      const token = `fake_${randomUUID()}${fail ? "_fail" : ""}`;
-      sessions.set(token, { orderNumber: request.orderNumber, priceMinor: request.priceMinor, fail });
-      if (sessions.size > 500) sessions.delete(sessions.keys().next().value as string);
+      const token = createDemoToken(
+        {
+          orderNumber: request.orderNumber,
+          priceMinor: request.priceMinor,
+          fail: request.buyer.surname === FAKE_FAIL_SURNAME,
+        },
+        secret(),
+      );
       const checkoutFormContent =
+        DEMO_NOTICE +
         `<form method="POST" action="/api/payments/iyzico/callback" data-fake-iyzico>` +
         `<input type="hidden" name="token" value="${token}">` +
         `<button type="submit">Ödemeyi tamamla (TEST)</button></form>`;
@@ -32,7 +46,7 @@ export function createFakeProvider(): PaymentProvider {
     },
 
     async retrieveCheckoutForm({ token }): Promise<IyzicoRetrieveResult> {
-      const session = sessions.get(token);
+      const session = readDemoToken(token, secret());
       if (!session || session.fail) {
         return { status: "success", paymentStatus: "FAILURE", errorCode: "FAKE", errorMessage: "Test ödemesi reddedildi" };
       }

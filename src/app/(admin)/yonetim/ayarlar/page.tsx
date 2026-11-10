@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { FREE_SHIPPING_THRESHOLD_MINOR, SHIPPING_FEE_MINOR } from "@/config/shipping";
 import { siteConfig } from "@/config/site";
 import { LOW_STOCK_THRESHOLD } from "@/lib/admin/constants";
-import { getStorageEnv } from "@/lib/env";
+import { getPaymentEnv, getStorageEnv } from "@/lib/env";
 import { formatTRY } from "@/lib/money";
 import { requireAdmin } from "@/server/session";
 
@@ -36,6 +36,18 @@ export default async function AdminSettingsPage() {
   } catch {
     storage = "disabled";
   }
+  let payment: string;
+  try {
+    const env = getPaymentEnv();
+    payment =
+      env.mode === "iyzico"
+        ? "iyzico (gerçek ödeme sağlayıcısı)"
+        : env.demo
+          ? "Demo (sahte) ödeme — gerçek ödeme alınmaz"
+          : "e2e sahte sağlayıcı (yalnız test)";
+  } catch {
+    payment = "Yapılandırılmamış — PAYMENT_PROVIDER=demo ya da ödeme anahtarları gerekli";
+  }
   return (
     <>
       <PageHeader title="Ayarlar" description="Bu değerler kodda/ortamda tanımlıdır; burada yalnız görüntülenir." />
@@ -50,6 +62,9 @@ export default async function AdminSettingsPage() {
           {formatTRY(FREE_SHIPPING_THRESHOLD_MINOR)}
         </Row>
         <Row label="Düşük stok uyarısı">{LOW_STOCK_THRESHOLD} adet ve altı</Row>
+        <Row label="Ödeme sağlayıcısı" hint="PAYMENT_PROVIDER ortam değişkeni. Demo kipi canlı bir mağazada kullanılmamalıdır.">
+          {payment}
+        </Row>
         <Row label="Görsel depolama">{STORAGE_LABEL[storage]}</Row>
         <Row label="Giriş yapan yönetici">
           {session.user.name} · {session.user.email}

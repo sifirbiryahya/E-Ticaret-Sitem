@@ -193,12 +193,23 @@ export function isFakePaymentProviderAllowed(source: Record<string, string | und
   return true;
 }
 
-export type PaymentEnv = { mode: "fake"; siteUrl: string } | ({ mode: "iyzico" } & IyzicoEnv);
+/**
+ * Demo ödeme: `PAYMENT_PROVIDER=demo` ile AÇIKÇA açılır (varsayılan değil). Gerçek ödeme ALMAZ, kart bilgisi istemez;
+ * test/portföy sitesi içindir ve canlı bir mağazada tanımsız olmalıdır (CHECKLIST-LAUNCH F). Barındırıcıda da çalışır
+ * (e2e sahte sağlayıcısının aksine), çünkü tokenlar durumsuz ve imzalıdır (`lib/payments/demo-token.ts`).
+ */
+export function isDemoPaymentMode(source: Record<string, string | undefined>): boolean {
+  return cleanSource(source).PAYMENT_PROVIDER === "demo";
+}
+
+/** `demo`: sitede gösterilecek "TEST MODU" uyarısı; e2e sahte kipinde de `mode: fake` (demo=false). */
+export type PaymentEnv = { mode: "fake"; siteUrl: string; demo: boolean } | ({ mode: "iyzico" } & IyzicoEnv);
 
 export function parsePaymentEnv(source: Record<string, string | undefined>): PaymentEnv {
-  if (isFakePaymentProviderAllowed(source)) {
+  const demo = isDemoPaymentMode(source);
+  if (demo || isFakePaymentProviderAllowed(source)) {
     const siteUrl = stripTrailingSlashes(cleanSource(source).NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
-    return { mode: "fake", siteUrl };
+    return { mode: "fake", siteUrl, demo };
   }
   return { mode: "iyzico", ...parseIyzicoEnv(source) };
 }
@@ -210,7 +221,11 @@ export function getPaymentEnv(): PaymentEnv {
   if (!cachedPayment) {
     cachedPayment = parsePaymentEnv(process.env);
     if (cachedPayment.mode === "fake") {
-      console.warn("[payments] UYARI: SAHTE ödeme sağlayıcısı AKTİF (E2E_TEST_MODE=1). Canlıda bu değişken tanımsız olmalı.");
+      console.warn(
+        cachedPayment.demo
+          ? "[payments] DEMO ödeme AKTİF (PAYMENT_PROVIDER=demo): gerçek ödeme alınmaz. Canlı mağazada bu değişken tanımsız olmalı."
+          : "[payments] UYARI: SAHTE ödeme sağlayıcısı AKTİF (E2E_TEST_MODE=1). Canlıda bu değişken tanımsız olmalı.",
+      );
     }
   }
   return cachedPayment;

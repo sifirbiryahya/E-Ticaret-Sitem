@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isDemoPaymentMode,
   isFakePaymentProviderAllowed,
   parseAuthEnv,
   parseEnv,
@@ -167,9 +168,27 @@ describe("isFakePaymentProviderAllowed() / parsePaymentEnv()", () => {
   });
 
   it("returns fake mode without keys, iyzico mode otherwise", () => {
-    expect(parsePaymentEnv(LOCAL)).toEqual({ mode: "fake", siteUrl: "http://localhost:3001" });
+    expect(parsePaymentEnv(LOCAL)).toEqual({ mode: "fake", siteUrl: "http://localhost:3001", demo: false });
     expect(parsePaymentEnv(IYZ).mode).toBe("iyzico");
     expect(() => parsePaymentEnv({})).toThrow(/IYZIPAY_API_KEY/);
+  });
+});
+
+describe("demo payment mode", () => {
+  it("is off unless PAYMENT_PROVIDER is exactly demo", () => {
+    for (const value of [undefined, "", "iyzico", "DEMO", "demo ", "1"]) {
+      expect(isDemoPaymentMode({ PAYMENT_PROVIDER: value })).toBe(false);
+    }
+    expect(isDemoPaymentMode({ PAYMENT_PROVIDER: "demo" })).toBe(true);
+  });
+
+  it("works on a hosted production site WITHOUT any provider keys or local urls", () => {
+    const hosted = { PAYMENT_PROVIDER: "demo", NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://demo.example", VERCEL: "1" };
+    expect(parsePaymentEnv(hosted)).toEqual({ mode: "fake", siteUrl: "https://demo.example", demo: true });
+  });
+
+  it("does not turn on the e2e fake provider (that stays gated by E2E_TEST_MODE)", () => {
+    expect(isFakePaymentProviderAllowed({ PAYMENT_PROVIDER: "demo", VERCEL: "1" })).toBe(false);
   });
 });
 

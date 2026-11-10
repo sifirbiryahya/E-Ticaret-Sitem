@@ -36,6 +36,8 @@ export type CheckoutSessionResult =
       token: string;
       /** iyzico'nun gömülü form betiği (HTML). İstemci güvenle enjekte edip betiği çalıştırır. */
       checkoutFormContent: string;
+      /** Demo/sahte ödeme kipi: arayüz "TEST MODU" uyarısı gösterir, kart bilgisi istenmez. */
+      demo: boolean;
       totals: { subtotalMinor: number; discountMinor: number; shippingMinor: number; totalMinor: number };
     }
   | {
@@ -271,6 +273,7 @@ export async function createCheckoutSession(raw: unknown, context: CheckoutConte
       orderNumber: order.number,
       token: result.token,
       checkoutFormContent: result.checkoutFormContent,
+      demo: getPaymentEnv().mode === "fake",
       totals: {
         subtotalMinor: totals.subtotalMinor,
         discountMinor: totals.discountMinor,

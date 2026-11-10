@@ -45,6 +45,8 @@ export type OrderView = {
   /** Ödeme kaydı: `status` = INIT | SUCCESS | FAILURE | STOCK_FAILED. */
   payment: {
     status: string;
+    /** "iyzico" | "fake" (demo/e2e). */
+    provider: string;
     refundStatus: string | null;
     /** Başarısız ödemede kullanıcıya gösterilecek Türkçe mesaj; aksi halde `null`. */
     failureMessage: string | null;
@@ -70,7 +72,7 @@ export async function getOrderForViewer(number: string): Promise<OrderView | nul
       totalMinor: true,
       discountCode: true,
       shippingAddress: true,
-      payment: { select: { status: true, refundStatus: true, errorCode: true, errorMessage: true } },
+      payment: { select: { status: true, provider: true, refundStatus: true, errorCode: true, errorMessage: true } },
       items: {
         select: {
           id: true,
@@ -112,6 +114,7 @@ export async function getOrderForViewer(number: string): Promise<OrderView | nul
     payment: payment
       ? {
           status: payment.status,
+          provider: payment.provider,
           refundStatus: payment.refundStatus,
           failureMessage: stored?.kind === "failed" ? stored.message : null,
         }

@@ -54,6 +54,7 @@
 - [ ] İzleme ekranı açık; geri alma (rollback) planı biliniyor
 
 ## F. Ödeme (Faz 10) — canlıya çıkmadan ZORUNLU
+- [ ] **Demo ödeme KAPALI:** `PAYMENT_PROVIDER=demo` GERÇEK bir mağazada TANIMSIZ olmalı (sahte ödeme sipariş "Ödendi" yapar, para almaz). Test/demo sitede ise tanımlı olmalı ve "TEST MODU" uyarısı görünür kalmalı. Gerçek kart sağlayıcısı seçilince aşağıdaki iyzico maddeleri o sağlayıcının eşdeğerleriyle değiştirilir.
 - [ ] **`AUTH_IP_HEADER`** barındırıcının güvenilir istemci-IP başlığına ayarlandı (ör. `x-vercel-forwarded-for`, `cf-connecting-ip`). Tanımsızsa production'da kupon/checkout oran sınırı IP'yi GÜVENMEZ ve herkes için ortak sıkı kovada çalışır (kullanıcılar birbirini engeller) — uygulama bunu başlangıçta uyarıyla loglar.
 - [ ] **iyzico webhook imzası** (`X-IYZ-SIGNATURE-V3`) hesapta etkinleştirildi (entegrasyon@iyzico.com) ve webhook URL'i `https://<alan>/api/payments/iyzico/webhook` olarak tanımlandı. Canlı iyzico + production'da imzasız webhook 401 döner; imza etkin değilse webhook yedeği çalışmaz (yalnız callback kalır).
 - [ ] **`E2E_TEST_MODE` production'da TANIMSIZ** (sahte ödeme sağlayıcısı ve e-posta yakalama bunun arkasında). Sahte sağlayıcı ayrıca `NEXT_PUBLIC_SITE_URL` + `BETTER_AUTH_URL` yerel değilse ve barındırıcı işareti (VERCEL, NETLIFY, RENDER…) varsa kapalıdır, ama bu tek savunma olmamalı.

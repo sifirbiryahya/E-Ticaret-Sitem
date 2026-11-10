@@ -56,6 +56,7 @@ export default async function ThanksPage({ params }: PageProps) {
     );
   }
 
+  const demo = order.payment?.provider === "fake";
   const justPaid = isJustPaid(order.status, order.paidAt);
 
   const items: SummaryItem[] = order.items.map((item) => ({
@@ -79,7 +80,12 @@ export default async function ThanksPage({ params }: PageProps) {
         </p>
       </div>
 
-      {paid ? (
+      {demo ? (
+        <p data-demo-notice className="rounded-co border border-line bg-co-panel p-4 text-15">
+          <span className="font-semibold">TEST MODU:</span> bu bir demo siparişidir. Gerçek ödeme alınmadı;{" "}
+          <span className="font-semibold">{order.email}</span> adresine e-posta gönderilmez.
+        </p>
+      ) : paid ? (
         <p className="text-15">
           Sipariş bilgileriniz <span className="font-semibold">{order.email}</span> adresine iletilecektir.
         </p>

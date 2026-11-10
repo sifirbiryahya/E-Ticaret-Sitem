@@ -10,7 +10,7 @@ import { IyzicoForm } from "./iyzico-form";
 export type PaymentPhase =
   | { kind: "ready" }
   | { kind: "creating" }
-  | { kind: "form"; content: string; orderNumber: string };
+  | { kind: "form"; content: string; orderNumber: string; demo: boolean };
 
 type PaymentStepProps = {
   phase: PaymentPhase;
@@ -24,7 +24,7 @@ const linkClass = "font-medium underline underline-offset-2";
 /**
  * Adım 3 — Ödeme (PAGES-SPEC K4). İki ZORUNLU onay (Ön Bilgilendirme Formu + Mesafeli Satış Sözleşmesi);
  * onaysız "Ödemeye geç" pasif ve sunucu zaten `acceptTerms/acceptPreInfo: true` ister. Onaydan sonra
- * `createCheckoutSessionAction` → gömülü iyzico formu (kart verisi bizim sunucuya girmez, 3D Secure iyzico'da).
+ * `createCheckoutSessionAction` → ödeme formu (gerçek kipte kart verisi bizim sunucuya girmez; demo kipinde kart hiç istenmez).
  */
 export function PaymentStep({ phase, error, onStart }: PaymentStepProps) {
   const [preInfo, setPreInfo] = useState(false);
@@ -73,9 +73,11 @@ export function PaymentStep({ phase, error, onStart }: PaymentStepProps) {
 
       {phase.kind === "form" ? (
         <div className="flex flex-col gap-3">
-          <p className="text-13 text-co-subtle">
-            Kart bilgileriniz iyzico&apos;nun güvenli ödeme formunda girilir; sunucularımıza ulaşmaz.
-          </p>
+          {phase.demo ? null : (
+            <p className="text-13 text-co-subtle">
+              Kart bilgileriniz ödeme sağlayıcısının güvenli formunda girilir; sunucularımıza ulaşmaz.
+            </p>
+          )}
           <IyzicoForm content={phase.content} />
         </div>
       ) : (

@@ -167,7 +167,7 @@ export function CheckoutFlow({ user, addresses }: CheckoutFlowProps) {
 
     if (result.ok) {
       setFinal(result.totals);
-      setPhase({ kind: "form", content: result.checkoutFormContent, orderNumber: result.orderNumber });
+      setPhase({ kind: "form", content: result.checkoutFormContent, orderNumber: result.orderNumber, demo: result.demo });
       return;
     }
 
