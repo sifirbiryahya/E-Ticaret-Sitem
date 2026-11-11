@@ -8,7 +8,9 @@ import { getSession } from "@/server/session";
 
 export const metadata: Metadata = {
   title: "Üye Ol",
+  description: "Hesabınıza giriş yapın ya da üye olun.",
   robots: { index: false, follow: false },
+  openGraph: { title: "Üye Ol", description: "Hesabınıza giriş yapın ya da üye olun." },
 };
 
 type PageProps = { searchParams: Promise<{ next?: string }> };

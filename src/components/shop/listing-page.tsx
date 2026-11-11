@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { breadcrumbJsonLd, type Crumb } from "@/lib/breadcrumbs";
 import { getEnv } from "@/lib/env";
 import { PAGE_SIZE, serializeListingParams, type ListingState } from "@/lib/listing";
 import { cn } from "@/lib/utils";
 import { getFacets, getProducts, type ProductFilters } from "@/server/products";
 import { FilterPanel, MobileFilters } from "./filter-panel";
+import { JsonLd } from "./json-ld";
 import type { ListingImageAspect, ListingLayout } from "./listing-card";
 import { ProductGrid } from "./product-grid";
 import { SortMenu } from "./sort-menu";
@@ -19,6 +21,8 @@ type ListingPageProps = {
   state: ListingState;
   /** Arama sayfası: sonuç adedi gösterilir, boş durum metni değişir. */
   search?: boolean;
+  /** BreadcrumbList JSON-LD için yol (görünür ekmek kırıntısı yok). Arama sayfasında verilmez. */
+  crumbs?: Crumb[];
 };
 
 const EMPTY_FACETS = { sizes: [], colors: [] };
@@ -36,6 +40,7 @@ export async function ListingPage({
   scope,
   state,
   search = false,
+  crumbs,
 }: ListingPageProps) {
   const filters: ProductFilters = {
     categorySlug: scope.kategori,
@@ -142,13 +147,8 @@ export async function ListingPage({
         </div>
       </div>
 
-      <script
-        type="application/ld+json"
-        // JSON.stringify çıktısı; "<" kaçırılarak </script> enjeksiyonu önlenir.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={itemListJsonLd} />
+      {crumbs ? <JsonLd data={breadcrumbJsonLd(crumbs, siteUrl)} /> : null}
     </div>
   );
 }

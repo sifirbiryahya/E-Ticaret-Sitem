@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cartPriceRequestSchema, getCartPricing } from "@/server/cart";
+import { RATE_RULES, publicApiLimit } from "@/server/rate-limit";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -8,6 +9,8 @@ const NO_STORE = { "Cache-Control": "no-store" };
  * stok ve çapraz satış indirimi DB'den hesaplanır (CLAUDE.md §4 Güvenlik).
  */
 export async function POST(request: Request) {
+  const limited = await publicApiLimit(RATE_RULES.publicCart, request.headers);
+  if (limited) return limited;
   let body: unknown;
   try {
     body = await request.json();

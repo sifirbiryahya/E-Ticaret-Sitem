@@ -37,6 +37,12 @@ export function productMetadata(product: ProductDetailDTO, reviewPage: number): 
       url: absolute(path),
       images: image ? [{ url: absolute(image.url), width: image.width, height: image.height, alt: image.alt }] : undefined,
     },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title: product.name,
+      description,
+      images: image ? [absolute(image.url)] : undefined,
+    },
   };
 }
 

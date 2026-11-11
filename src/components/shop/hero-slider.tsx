@@ -58,9 +58,10 @@ export function HeroSlider({ slides }: HeroSliderProps) {
       }}
     >
       <div ref={emblaRef} className="relative overflow-hidden">
-        <ul className="flex">
+        {/* ARIA carousel deseni: slaytlar `role=group` (liste öğesi değil) → boş `ul` semantiği yok. */}
+        <div className="flex">
           {slides.map((slide, index) => (
-            <li
+            <div
               key={slide.image}
               role="group"
               aria-roledescription="slide"
@@ -78,9 +79,9 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   className="object-cover"
                 />
               </Link>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
 
       {slides.length > 1 ? (

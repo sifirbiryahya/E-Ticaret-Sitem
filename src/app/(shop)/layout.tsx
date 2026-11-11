@@ -1,3 +1,4 @@
+import { CookieConsent } from "@/components/layout/cookie-consent";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 
@@ -14,8 +15,12 @@ export default function ShopLayout({ children }: Readonly<{ children: React.Reac
       >
         İçeriğe geç
       </a>
+      {/* DOM'da başta (fixed → görsel konum değişmez): klavye kullanıcısı banta sayfayı gezmeden ulaşır. */}
+      <CookieConsent />
       <Header />
-      <main id="icerik">{children}</main>
+      <main id="icerik" tabIndex={-1} className="outline-none">
+        {children}
+      </main>
       <Footer />
     </>
   );

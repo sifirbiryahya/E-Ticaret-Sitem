@@ -5,6 +5,8 @@ type LegalDraftProps = {
   title: string;
   /** Sayfa türüne göre "içerik eklenecek" bölümleri (yalnız başlık; hukuki metin YAZILMAZ). */
   sections: readonly string[];
+  /** Bölümlerin altına eklenen etkileşimli içerik (ör. çerez ayarları düğmesi). */
+  children?: React.ReactNode;
 };
 
 const SELLER_ROWS: readonly { label: string; value: string }[] = [
@@ -20,7 +22,7 @@ const SELLER_ROWS: readonly { label: string; value: string }[] = [
  * İçerik kullanıcıdan/hukuk danışmanından gelecek; burada hukuki metin ya da uydurma satıcı bilgisi yoktur.
  * Satıcı bilgileri yalnız `siteConfig.contact` doluysa gösterilir. Canlıya çıkmadan gerçek metin ŞART.
  */
-export function LegalDraft({ title, sections }: LegalDraftProps) {
+export function LegalDraft({ title, sections, children }: LegalDraftProps) {
   const seller = SELLER_ROWS.filter((row) => row.value);
   return (
     <Container className="pt-10 pb-20">
@@ -53,9 +55,10 @@ export function LegalDraft({ title, sections }: LegalDraftProps) {
         {sections.map((section) => (
           <section key={section} className="mt-8">
             <h2 className="text-xl font-bold">{section}</h2>
-            <p className="mt-2 text-15 text-fg-muted">İçerik eklenecek.</p>
+            <p className="mt-2 text-15 text-fg-muted">[METİN GELECEK]</p>
           </section>
         ))}
+        {children}
       </article>
     </Container>
   );

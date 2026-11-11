@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-seo";
 import { LegalDraft } from "@/components/shop/legal-draft";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Ön Bilgilendirme Formu",
-  robots: { index: false, follow: true },
-};
+  description: "Sipariş öncesi ön bilgilendirme formu.",
+  path: "/on-bilgilendirme-formu",
+  noindex: true,
+});
 
 export default function PreInformationFormPage() {
   return (

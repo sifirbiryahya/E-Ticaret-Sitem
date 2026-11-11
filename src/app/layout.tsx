@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { getSiteUrl, isIndexingAllowed } from "@/lib/env";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -12,11 +13,22 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: siteConfig.name,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    siteName: siteConfig.name,
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+  twitter: { card: "summary_large_image", title: siteConfig.name, description: siteConfig.description },
+  // Yerel/demo ortamda tüm sayfalar noindex (robots.txt ile birlikte); canlıda sayfa bazlı kurallar geçerli.
+  robots: isIndexingAllowed(process.env) ? undefined : { index: false, follow: false },
 };
 
 export default function RootLayout({

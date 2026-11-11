@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
 import { getAuthEnv, isFakePaymentProviderAllowed } from "@/lib/env";
 import { pickClientIp } from "@/lib/client-ip";
 import { getDb } from "./db";
@@ -17,6 +18,18 @@ export type RateLimitRule = { scope: string; windowSeconds: number; max: number 
 export const RATE_RULES = {
   coupon: { scope: "coupon", windowSeconds: 60, max: 10 },
   checkoutSession: { scope: "checkout-session", windowSeconds: 600, max: 10 },
+  /** İletişim formu (IP başına 10 dakikada 5 mesaj). */
+  contact: { scope: "contact", windowSeconds: 600, max: 5 },
+  /** İletişim formu TOPLAM üst sınırı (kimlikten bağımsız ortak kova): IP değiştiren spam tabloyu şişirmesin. */
+  contactGlobal: { scope: "contact-global", windowSeconds: 3600, max: 60 },
+  /**
+   * Herkese açık okuma uçları (arama, liste, sepet fiyatı, beden listesi). Gevşek: botu/kazımayı yavaşlatır,
+   * normal gezinmeyi etkilemez (arama kutusu 250 ms debounce'lu). Kimlik güvenilir değilse UYGULANMAZ
+   * (bkz. `publicApiLimit`): ortak kovada tüm ziyaretçileri birden kısmayalım.
+   */
+  publicSearch: { scope: "pub-search", windowSeconds: 60, max: 90 },
+  publicList: { scope: "pub-list", windowSeconds: 60, max: 120 },
+  publicCart: { scope: "pub-cart", windowSeconds: 60, max: 120 },
   /** Yönetim görsel yükleme (kullanıcı başına; imza + tamamlama istekleri). */
   adminUpload: { scope: "admin-upload", windowSeconds: 60, max: 60 },
 } as const satisfies Record<string, RateLimitRule>;
@@ -56,6 +69,22 @@ export function rateLimitIdentityFrom(headers: { get(name: string): string | nul
     return null;
   }
   return pickClientIp(headers, name);
+}
+
+/**
+ * Herkese açık okuma uçları için sınır. Kimlik yoksa/güvenilmezse (`AUTH_IP_HEADER` tanımsız) sınır UYGULANMAZ ve
+ * `null` döner — ortak kovada herkesi birlikte kısmak, kazımadan çok gerçek kullanıcıya zarar verir.
+ * Aşılırsa 429 yanıtı döner; çağıran doğrudan döndürür.
+ */
+export async function publicApiLimit(rule: RateLimitRule, headers: { get(name: string): string | null }) {
+  const identity = rateLimitIdentityFrom(headers);
+  if (identity === null) return null;
+  const result = await checkRateLimit(rule, identity);
+  if (result.allowed) return null;
+  return NextResponse.json(
+    { error: "Çok fazla istek. Lütfen biraz bekleyin." },
+    { status: 429, headers: { "Retry-After": String(result.retryAfterSeconds), "Cache-Control": "no-store" } },
+  );
 }
 
 export async function checkRateLimit(rule: RateLimitRule, identity: string | null): Promise<RateLimitResult> {

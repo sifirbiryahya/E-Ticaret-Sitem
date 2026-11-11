@@ -69,9 +69,15 @@ test.describe("Giyim (sidebar)", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/kategori\/giyim$/);
 
+    // Temiz URL: sayfa kendi `noindex,follow` işareti koymaz. Yerel/demo ortamda kök layout her sayfayı
+    // `noindex,nofollow` işaretler (Faz 12); canlıda hiç robots meta olmaz.
     await page.goto("/kategori/giyim");
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
-    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+    const robots = page.locator('meta[name="robots"]');
+    if ((await robots.count()) > 0) {
+      await expect(robots).toHaveAttribute("content", /^noindex, nofollow$/);
+    }
+    // ItemList + BreadcrumbList
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
   });
 });
 

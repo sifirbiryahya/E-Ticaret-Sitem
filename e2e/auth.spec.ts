@@ -123,20 +123,25 @@ test.describe("kayıt → doğrulama → giriş → çıkış", () => {
     await expect(page.getByText("Devam etmek için onaylamanız gerekir")).toBeVisible();
   });
 
-  test("the server rejects a weak password and a missing terms flag even without the UI", async ({ page }) => {
+  test("the server rejects a weak password and a missing terms flag even without the UI", async ({ page, baseURL }) => {
+    // Çerez taşıyan istek Origin ister (Better Auth CSRF koruması); tarayıcı bunu kendisi ekler.
+    const headers = { origin: baseURL ?? "http://localhost:3000" };
     const weak = await page.request.post("/api/auth/sign-up/email", {
+      headers,
       data: { name: "X", email: uniqueEmail(), password: "yalnizharfler", termsAccepted: true },
     });
     expect(weak.status()).toBe(400);
     const noTerms = await page.request.post("/api/auth/sign-up/email", {
+      headers,
       data: { name: "X", email: uniqueEmail(), password: PASSWORD },
     });
     expect(noTerms.status()).toBe(400);
   });
 
-  test("clients cannot set their own role", async ({ page }) => {
+  test("clients cannot set their own role", async ({ page, baseURL }) => {
     const email = uniqueEmail();
     await page.request.post("/api/auth/sign-up/email", {
+      headers: { origin: baseURL ?? "http://localhost:3000" },
       data: { name: "X", email, password: PASSWORD, termsAccepted: true, role: "ADMIN", callbackURL: "/giris?dogrulandi=1" },
     });
     await verify(page, email);

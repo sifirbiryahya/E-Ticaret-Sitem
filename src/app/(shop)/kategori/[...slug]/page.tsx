@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListingPage } from "@/components/shop/listing-page";
+import { listingCrumbs } from "@/lib/breadcrumbs";
 import { parseListingParams } from "@/lib/listing";
 import { listingMetadata } from "@/lib/listing-seo";
 import { getCategoryContext } from "@/server/listing";
@@ -38,6 +39,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       layout={context.layout}
       imageAspect={context.imageAspect}
       scope={{ kategori: context.slug }}
+      crumbs={listingCrumbs(context)}
       state={parseListingParams(await searchParams)}
     />
   );

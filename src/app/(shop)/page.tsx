@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CollectionGrid } from "@/components/shop/collection-grid";
 import { HeroSlider } from "@/components/shop/hero-slider";
 import { ProductCard } from "@/components/shop/product-card";
@@ -12,6 +13,8 @@ import { getEnv } from "@/lib/env";
 import { getCollections } from "@/server/collections";
 import { getHomeReviews, getReviewSummary } from "@/server/home";
 import { getFeatured } from "@/server/products";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // ISR (docs/ARCHITECTURE.md §1): ürün/stok değişince ilgili aksiyonlar `revalidatePath("/")` çağırır.
 export const revalidate = 300;

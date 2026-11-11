@@ -111,7 +111,7 @@ export function RegisterForm({ next, googleEnabled }: Props) {
                   Üyelik Sözleşmesi
                 </Link>{" "}
                 ve{" "}
-                <Link href="/kvkk" target="_blank" className="underline">
+                <Link href="/kvkk-aydinlatma" target="_blank" className="underline">
                   KVKK Aydınlatma Metni
                 </Link>
                 &apos;ni okudum, kabul ediyorum.

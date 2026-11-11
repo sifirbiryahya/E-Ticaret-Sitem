@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: "Playwright e2e akış testlerini de çalıştır (≈ 6 dk)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # CI'ya özel, atılabilir veritabanı (aşağıdaki servis). Gerçek sır YOK.
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shop
+  BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-0123456789
+  BETTER_AUTH_URL: http://localhost:3000
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları kur (kilit dosyasından)
+        run: npm ci
+
+      - name: Prisma client üret
+        run: npm run db:generate
+
+      - name: Migrasyonları uygula ve örnek veriyi yükle
+        # Build, ana sayfa/ISR için veritabanı okur; CI'daki boş-ama-şemalı DB yeterli değil, seed gerekir.
+        run: |
+          npm run db:deploy
+          npm run db:seed
+
+      - name: Lint + typecheck + birim testler
+        run: npm run check
+
+      - name: Production build
+        run: npm run build
+
+  e2e:
+    name: e2e (Playwright)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_TEST_MODE: "1"
+      E2E_BASE_URL: http://localhost:3001
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: |
+          npm run db:deploy
+          npm run db:seed
+      - name: Playwright tarayıcısı
+        run: npx playwright install --with-deps chromium
+      - name: Build + sunucuyu başlat
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          BETTER_AUTH_URL: http://localhost:3001
+        run: |
+          npm run build
+          npx next start -p 3001 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3001 && break; sleep 2; done
+      - name: e2e
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3001
+          BETTER_AUTH_URL: http://localhost:3001
+        run: npx playwright test --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

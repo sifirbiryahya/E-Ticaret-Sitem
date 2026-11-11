@@ -307,3 +307,30 @@ export function getStorageEnv(): StorageEnv {
   cachedStorage ??= parseStorageEnv(process.env);
   return cachedStorage;
 }
+
+/**
+ * Yalnız site adresi (DB gerektirmez): metadata, robots, sitemap. Biçim: `https://alan.com` (sondaki `/` atılır).
+ * Tanımsızsa yerel varsayılan; geçersizse hata fırlatır (yanlış kanonik adres yayımlamaktansa build kırılsın).
+ */
+export function parseSiteUrl(source: Record<string, string | undefined>): string {
+  const raw = cleanSource(source).NEXT_PUBLIC_SITE_URL;
+  if (!raw) return "http://localhost:3000";
+  return new URL(raw).origin;
+}
+
+export function getSiteUrl(): string {
+  return parseSiteUrl(process.env);
+}
+
+/**
+ * Arama motorlarına açık mı? KAPALI: site adresi yerelse ya da demo ödeme açıkken (`PAYMENT_PROVIDER=demo`:
+ * sahte ödemeli test sitesi dizine girmesin). Demo sitesini bilerek dizine açmak için `SEO_INDEXING=on`;
+ * her koşulda kapatmak için `SEO_INDEXING=off`.
+ */
+export function isIndexingAllowed(source: Record<string, string | undefined>): boolean {
+  const cleaned = cleanSource(source);
+  if (cleaned.SEO_INDEXING === "off") return false;
+  if (isLocalUrl(parseSiteUrl(source))) return false;
+  if (isDemoPaymentMode(source)) return cleaned.SEO_INDEXING === "on";
+  return true;
+}

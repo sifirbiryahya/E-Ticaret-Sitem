@@ -353,3 +353,17 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([actorId, createdAt])
 }
+
+/// İletişim formu mesajı (Faz 12). E-posta sağlayıcısı bağlanana kadar mesajlar yalnız yönetim panelinden okunur.
+/// IP saklanmaz (KVKK: gereksiz veri yok); kötüye kullanım oran sınırı + honeypot ile engellenir.
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([createdAt])
+}

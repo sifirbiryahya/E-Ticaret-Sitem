@@ -7,7 +7,10 @@ import { Gallery } from "@/components/shop/pdp/gallery";
 import { Reviews } from "@/components/shop/pdp/reviews";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductCarousel } from "@/components/shop/product-carousel";
+import { JsonLd } from "@/components/shop/json-ld";
 import { Container } from "@/components/ui/container";
+import { breadcrumbJsonLd, productCrumbs } from "@/lib/breadcrumbs";
+import { getEnv } from "@/lib/env";
 import { productJsonLd, productMetadata } from "@/lib/product-seo";
 import { getProductBySlug, getRelated } from "@/server/products";
 import { getReviews } from "@/server/reviews";
@@ -53,13 +56,8 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
         } as CSSProperties
       }
     >
-      <script
-        type="application/ld+json"
-        // JSON.stringify çıktısı; "<" kaçırılarak </script> enjeksiyonu önlenir.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd(product, reviews)).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={productJsonLd(product, reviews)} />
+      <JsonLd data={breadcrumbJsonLd(productCrumbs(product), getEnv().NEXT_PUBLIC_SITE_URL)} />
 
       <Container className="pt-4 pb-10 lg:pt-0 lg:pr-1">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(var(--container-pdp-info),1fr)] lg:gap-10">

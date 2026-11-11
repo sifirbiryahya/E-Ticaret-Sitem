@@ -15,5 +15,6 @@ export const ADMIN_NAV = [
   { href: "/yonetim/kategoriler", label: "Kategoriler" },
   { href: "/yonetim/yorumlar", label: "Yorumlar" },
   { href: "/yonetim/kuponlar", label: "Kuponlar" },
+  { href: "/yonetim/mesajlar", label: "Mesajlar" },
   { href: "/yonetim/ayarlar", label: "Ayarlar" },
 ] as const;

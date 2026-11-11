@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { PAGE_SIZE, parseListingParams } from "@/lib/listing";
 import { getProducts } from "@/server/products";
+import { RATE_RULES, publicApiLimit } from "@/server/rate-limit";
 
 const querySchema = z.object({
   kategori: z.string().trim().min(1).max(100).optional(),
@@ -11,6 +12,8 @@ const querySchema = z.object({
 
 /** Sonsuz kaydırma: bir sonraki 24'lük sayfa (imleç tabanlı). */
 export async function GET(request: Request) {
+  const limited = await publicApiLimit(RATE_RULES.publicList, request.headers);
+  if (limited) return limited;
   const { searchParams } = new URL(request.url);
   const scope = querySchema.safeParse({
     kategori: searchParams.get("kategori") ?? undefined,

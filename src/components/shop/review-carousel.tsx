@@ -19,9 +19,9 @@ export function ReviewCarousel({ reviews }: { reviews: readonly HomeReviewDTO[] 
     <section aria-roledescription="carousel" aria-label="Müşteri yorumları">
       <div className="mx-auto max-w-[calc(3*var(--container-review-card)+2.5rem)]">
         <div ref={emblaRef} className="relative overflow-hidden">
-          <ul className="flex gap-5">
+          <div className="flex gap-5">
             {reviews.map((review, index) => (
-              <li
+              <div
                 key={review.id}
                 role="group"
                 aria-roledescription="slide"
@@ -29,9 +29,9 @@ export function ReviewCarousel({ reviews }: { reviews: readonly HomeReviewDTO[] 
                 className="min-w-0 shrink-0 grow-0 basis-[min(100%,var(--container-review-card))]"
               >
                 <ReviewCard review={review} />
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       </div>
 

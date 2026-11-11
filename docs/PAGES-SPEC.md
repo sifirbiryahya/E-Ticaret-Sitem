@@ -116,6 +116,9 @@ Header: ☰ · logo (ortalı) · 🔍 🛒; menü soldan tam yükseklik çekmece
 PDP: galeri kaydırmalı + nokta; bilgi altta; `SEPETE EKLE` sabit alt çubuk. Sepet çekmecesi %100 genişlik (ref 09'daki gibi beyaz).
 
 ## Statik / diğer sayfalar (içerik kullanıcıdan)
-`/s-s-s`, `/iletisim` (form + bilgiler), `/blog` + `/blog/[slug]`, `/kargo-ve-iade`, `/gizlilik-sozlesmesi`, `/kullanici-sozlesmesi`,
-`/mesafeli-satis-sozlesmesi`, KVKK aydınlatma, çerez politikası. Sade tipografik şablon (koyu zemin, ≈ 800 px okuma genişliği).
+`/sss`, `/iletisim` (form + bilgiler), `/blog` + `/blog/[slug]`, `/kargo-ve-iade`, `/gizlilik`, `/kullanici-sozlesmesi`,
+`/mesafeli-satis-sozlesmesi`, `/on-bilgilendirme-formu`, `/kvkk-aydinlatma`, `/cerez-politikasi`. Sade tipografik şablon (koyu zemin, ≈ 800 px okuma genişliği).
+**Faz 12:** yasal/SSS sayfaları `LegalDraft` ile "TASLAK + [METİN GELECEK]" yer tutucu (uydurma hukuki metin yok, `noindex`); blog statik (`src/content/blog.ts`);
+iletişim formu `ContactMessage` tablosuna yazar (zod + KVKK onayı + bal küpü + oran sınırı), yönetimde `/yonetim/mesajlar`. Çerez onay bandı (REF-YOK, türetildi): alt şerit, "Tümünü Kabul Et" ve "Reddet" eşit görünürlükte,
+analitik/pazarlama varsayılan KAPALI, karar çerezi `consent` (180 gün); footer'daki "Çerez Ayarları" yeniden açar. Bant yalnız `(shop)` düzeninde.
 Hesap: `/hesabim` (siparişler, adresler, profil, çıkış) — koyu tema, listelerde sade tablo/kart (REF-YOK).

@@ -8,6 +8,7 @@ import {
 import { Container } from "@/components/ui/container";
 import { footerColumns } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { CookieSettingsButton } from "./cookie-consent";
 import { Logo } from "./logo";
 
 /** PAGES-SPEC G4: 4 link sütunu + sağda büyük logo; altta sosyal, ödeme işaretleri, telif. */
@@ -68,7 +69,10 @@ export function Footer() {
           </ul>
         </div>
 
-        <p className="mt-8 text-xs">©{year} Tüm Hakları Saklıdır</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <p className="text-xs">©{year} Tüm Hakları Saklıdır</p>
+          <CookieSettingsButton className="text-xs underline hover:no-underline" />
+        </div>
       </Container>
     </footer>
   );

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-seo";
 import { LegalDraft } from "@/components/shop/legal-draft";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Mesafeli Satış Sözleşmesi",
-  robots: { index: false, follow: true },
-};
+  description: "Mesafeli satış sözleşmesi koşulları.",
+  path: "/mesafeli-satis-sozlesmesi",
+  noindex: true,
+});
 
 export default function DistanceSalesContractPage() {
   return (

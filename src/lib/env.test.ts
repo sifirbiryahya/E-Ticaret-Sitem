@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   isDemoPaymentMode,
   isFakePaymentProviderAllowed,
+  isIndexingAllowed,
   parseAuthEnv,
   parseEnv,
   parseIyzicoEnv,
   parsePaymentEnv,
+  parseSiteUrl,
   parseStorageEnv,
 } from "./env";
 
@@ -242,5 +244,29 @@ describe("parseStorageEnv", () => {
   });
   it("geçersiz kova adı reddedilir", () => {
     expect(() => parseStorageEnv({ ...full, S3_BUCKET: "Büyük Harf" })).toThrow(/S3_BUCKET/);
+  });
+});
+
+describe("parseSiteUrl() / isIndexingAllowed()", () => {
+  it("varsayılan yerel; sondaki yol atılır", () => {
+    expect(parseSiteUrl({})).toBe("http://localhost:3000");
+    expect(parseSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://ornek.com/" })).toBe("https://ornek.com");
+  });
+
+  it("geçersiz adreste hata verir", () => {
+    expect(() => parseSiteUrl({ NEXT_PUBLIC_SITE_URL: "ornek" })).toThrow();
+  });
+
+  it("yerel adres dizinlenmez", () => {
+    expect(isIndexingAllowed({})).toBe(false);
+    expect(isIndexingAllowed({ NEXT_PUBLIC_SITE_URL: "http://localhost:3001" })).toBe(false);
+  });
+
+  it("canlı adres dizinlenir; demo ödeme varsayılan KAPALI, SEO_INDEXING=on ile açılır", () => {
+    const site = { NEXT_PUBLIC_SITE_URL: "https://ornek.com" };
+    expect(isIndexingAllowed(site)).toBe(true);
+    expect(isIndexingAllowed({ ...site, PAYMENT_PROVIDER: "demo" })).toBe(false);
+    expect(isIndexingAllowed({ ...site, PAYMENT_PROVIDER: "demo", SEO_INDEXING: "on" })).toBe(true);
+    expect(isIndexingAllowed({ ...site, SEO_INDEXING: "off" })).toBe(false);
   });
 });

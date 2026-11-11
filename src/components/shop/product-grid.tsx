@@ -107,7 +107,7 @@ export function ProductGrid({
               product={product}
               layout={layout}
               imageAspect={imageAspect}
-              priority={index < 4}
+              priority={index < 5}
             />
           </li>
         ))}

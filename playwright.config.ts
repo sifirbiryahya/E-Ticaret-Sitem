@@ -11,6 +11,23 @@ export default defineConfig({
   use: {
     baseURL: externalBaseURL ?? "http://localhost:3000",
     trace: "on-first-retry",
+    // Çerez bandı sabit alt çubukların/butonların üstüne binmesin: testler "reddedilmiş" karar çerezi ile
+    // başlar. Bandın kendisini sınayan `consent.spec.ts` çerezleri temizler.
+    storageState: {
+      cookies: [
+        {
+          name: "consent",
+          value: "v1.a0.m0.1700000000",
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
   },
   projects: [
     { name: "wide", use: { viewport: { width: 1919, height: 1080 } } },

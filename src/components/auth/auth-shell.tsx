@@ -49,7 +49,7 @@ export function AuthShell({ active, title, children }: AuthShellProps) {
         className="mt-4 hidden size-(--container-auth-circle) shrink-0 items-center justify-center rounded-pill bg-fg lg:flex"
       >
         {/* Yer tutucu: gerçek marka işareti kullanıcıdan gelir (CLAUDE.md §4 Marka / IP). */}
-        <span className="text-center text-3xl font-extrabold text-fg-muted italic">Marka İşareti</span>
+        <span className="text-center text-3xl font-extrabold text-bg/70 italic">Marka İşareti</span>
       </div>
     </div>
   );
