@@ -21,6 +21,9 @@ const isMouse = (event: PointerEvent) => event.pointerType === "mouse";
 /** Fare çıkışında paneli kapatmadan önceki bekleme (PAGES-SPEC G3). */
 const CLOSE_DELAY_MS = 150;
 
+/** Açık alt panelden başka satıra geçişin gecikmesi: fare çapraz giderken araya giren satırlar paneli değiştirmesin. */
+const SUB_SWITCH_DELAY_MS = 180;
+
 type MegaMenuProps = {
   items: NavItem[];
   /** `wide` header'da bu indeksten itibaren öğeler sağ gruba geçer (logo ortada). */
@@ -44,6 +47,7 @@ export function MegaMenu({ items, splitAt, className }: MegaMenuProps) {
   const [openTop, setOpenTop] = useState<number | null>(null);
   const [openSub, setOpenSub] = useState<number | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const switchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
   function clearTimer() {
@@ -51,9 +55,32 @@ export function MegaMenu({ items, splitAt, className }: MegaMenuProps) {
     closeTimer.current = null;
   }
 
-  useEffect(() => clearTimer, []);
+  function clearSwitchTimer() {
+    if (switchTimer.current) clearTimeout(switchTimer.current);
+    switchTimer.current = null;
+  }
+
+  useEffect(
+    () => () => {
+      clearTimer();
+      clearSwitchTimer();
+    },
+    [],
+  );
+
+  /** Fare başka bir satıra girdi: açık alt panel varsa geçiş kısa gecikmeyle, yoksa hemen. */
+  function hoverRow(top: number, sub: number | null) {
+    clearTimer();
+    clearSwitchTimer();
+    if (openTop !== top || openSub === null || openSub === sub) {
+      open(top, sub);
+      return;
+    }
+    switchTimer.current = setTimeout(() => open(top, sub), SUB_SWITCH_DELAY_MS);
+  }
 
   function scheduleClose() {
+    clearSwitchTimer();
     clearTimer();
     closeTimer.current = setTimeout(() => {
       setOpenTop(null);
@@ -63,6 +90,7 @@ export function MegaMenu({ items, splitAt, className }: MegaMenuProps) {
 
   function open(top: number, sub: number | null = null) {
     clearTimer();
+    clearSwitchTimer();
     setOpenTop(top);
     setOpenSub(sub);
   }
@@ -268,9 +296,12 @@ export function MegaMenu({ items, splitAt, className }: MegaMenuProps) {
                     return (
                       <li
                         key={child.href}
+                        // Alt panel kendi satırının hizasında açılır (relative): fare düz sağa gidince panele varır,
+                        // araya başka satırlar girip paneli kapatmaz.
+                        className="relative"
                         onPointerEnter={(event) => {
                           if (isMouse(event))
-                            open(index, childHasSub ? childIndex : null);
+                            hoverRow(index, childHasSub ? childIndex : null);
                         }}
                       >
                         {childHasSub ? (
@@ -291,6 +322,17 @@ export function MegaMenu({ items, splitAt, className }: MegaMenuProps) {
                             {child.label}
                             <Icon name="chevron-right" className="size-4" />
                           </button>
+                        ) : child.soon ? (
+                          // Henüz açılmadı: tıklanamaz ama klavyeyle okunur/gezilir (aria-disabled), "Yakında açılacak" etiketi.
+                          <button
+                            type="button"
+                            data-nav="item"
+                            aria-disabled="true"
+                            className="flex w-full cursor-default flex-col items-start px-4 py-1 text-left text-15 leading-5 font-medium text-fg-muted"
+                          >
+                            {child.label}
+                            <span className="text-13 leading-4 font-normal">Yakında açılacak</span>
+                          </button>
                         ) : (
                           <Link
                             href={child.href}
@@ -303,8 +345,12 @@ export function MegaMenu({ items, splitAt, className }: MegaMenuProps) {
                         {childHasSub ? (
                           <ul
                             data-sub={childIndex}
+                            onPointerEnter={(event) => {
+                              // Fare alt panele ulaştı: bekleyen satır geçişini iptal et.
+                              if (isMouse(event)) clearSwitchTimer();
+                            }}
                             hidden={!(isOpen && openSub === childIndex)}
-                            className="absolute -top-px left-full w-max max-w-64 min-w-mega border border-header-line bg-header py-2"
+                            className="absolute -top-2 left-full -mt-px -ml-px w-max max-w-64 min-w-mega border border-header-line bg-header py-2"
                           >
                             {child.children!.map((leaf) => (
                               <li key={leaf.href}>

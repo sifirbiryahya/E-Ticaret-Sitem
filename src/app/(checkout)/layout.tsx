@@ -15,8 +15,8 @@ export default function CheckoutLayout({ children }: Readonly<{ children: React.
         İçeriğe geç
       </a>
       <header className="flex h-co-header shrink-0 items-center border-b border-line px-5 lg:px-8">
-        {/* Wordmark beyaz çizilir (koyu tema); açık zeminde `invert` ile koyulaşır. */}
-        <Logo className="h-7 invert" />
+        {/* Açık zemin: krem plakalı logo sürümü. */}
+        <Logo onLight className="h-9" />
       </header>
       <main id="icerik" className="flex flex-1 flex-col">{children}</main>
     </div>

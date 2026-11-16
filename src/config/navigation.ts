@@ -2,6 +2,8 @@ export type NavItem = {
   label: string;
   href: string;
   children?: NavItem[];
+  /** true: henüz açılmadı → bağlantı yerine "Yakında açılacak" etiketi gösterilir. */
+  soon?: boolean;
 };
 
 /** Yer tutucu alt panel öğeleri (gerçek kategori ağacı Faz 4+ ile gelir). */
@@ -21,6 +23,11 @@ function branch(label: string, href: string): NavItem {
   return { label, href, children: sub(href, label) };
 }
 
+/** Henüz açılmamış bölüm: menüde "Yakında açılacak" etiketiyle, tıklanamaz görünür. */
+function soon(label: string, href: string): NavItem {
+  return { label, href, soon: true };
+}
+
 /**
  * Header mega menüsü ve mobil menü buradan beslenir (PAGES-SPEC G3).
  * Etiketler yer tutucudur; kendi kategorilerinle değiştirilir.
@@ -31,17 +38,68 @@ export const navigation: NavItem[] = [
     label: "Koleksiyonlar",
     href: "/koleksiyon",
     children: [
-      leaf("Koleksiyon 1", "/koleksiyon/koleksiyon-1"),
-      leaf("Koleksiyon 2", "/koleksiyon/koleksiyon-2"),
-      leaf("Koleksiyon 3", "/koleksiyon/koleksiyon-3"),
-      leaf("Koleksiyon 4", "/koleksiyon/koleksiyon-4"),
-      leaf("Koleksiyon 5", "/koleksiyon/koleksiyon-5"),
-      leaf("Koleksiyon 6", "/koleksiyon/koleksiyon-6"),
-      leaf("Koleksiyon 7", "/koleksiyon/koleksiyon-7"),
-      leaf("Koleksiyon 8", "/koleksiyon/koleksiyon-8"),
-      branch("Seri 1", "/koleksiyon/seri-1"),
-      branch("Seri 2", "/koleksiyon/seri-2"),
-      branch("Seri 3", "/koleksiyon/seri-3"),
+      // Slug'lar `prisma/seed-data/catalog.ts` koleksiyonlarıyla eşleşir.
+      {
+        label: "Barış Özbay Koleksiyonu",
+        href: "/koleksiyon/baris-ozbay",
+        children: [
+          leaf("Tüm Barış Özbay Koleksiyonu", "/koleksiyon/baris-ozbay"),
+          leaf(
+            "Ev Gençleri Lideri Kıyafeti",
+            "/urun/baris-ozbay-ev-gencleri-lideri-kiyafeti",
+          ),
+          leaf("Testo Taylan Ziyaret Kıyafeti", "/urun/testo-taylan-ziyaret-kiyafeti"),
+          leaf("İha Röportaj Koleksiyonu", "/urun/baris-ozbay-iha-roportaj-koleksiyonu"),
+          leaf("Berbere Götürülme Koleksiyonu", "/urun/baris-ozbay-berbere-goturulme-koleksiyonu"),
+        ],
+      },
+      {
+        label: "YakupTv Koleksiyonu",
+        href: "/koleksiyon/yakuptv",
+        children: [
+          leaf("Tüm YakupTv Koleksiyonu", "/koleksiyon/yakuptv"),
+          leaf("Bakkale Gitme Koleksiyonu", "/urun/yakuptv-bakkale-gitme-koleksiyonu"),
+          leaf("Scooterle Yakalanma Koleksiyonu", "/urun/yakuptv-scooterle-yakalanma-koleksiyonu"),
+          leaf("Beni Çok Zorladı Koleksiyonu", "/urun/yakuptv-beni-cok-zorladi-koleksiyonu"),
+          leaf("Baron Koleksiyonu", "/urun/yakuptv-baron-koleksiyonu"),
+        ],
+      },
+      {
+        label: "Orhan Yenen Koleksiyonu",
+        href: "/koleksiyon/orhan-yenen",
+        children: [
+          leaf("Tüm Orhan Yenen Koleksiyonu", "/koleksiyon/orhan-yenen"),
+          leaf("Outdoor Olan Orhan", "/urun/orhan-yenen-outdoor-olan-orhan-koleksiyonu"),
+          leaf("Homeboy Orhan Koleksiyonu", "/urun/orhan-yenen-homeboy-orhan-koleksiyonu"),
+        ],
+      },
+      {
+        label: "Bilge Adam Reis Koleksiyonu",
+        href: "/koleksiyon/bilge-adam-reis",
+        children: [
+          leaf("Tüm Bilge Adam Reis Koleksiyonu", "/koleksiyon/bilge-adam-reis"),
+          leaf("BuGençKim Koleksiyonu", "/urun/bilge-adam-reis-bugenckim-koleksiyonu"),
+          leaf("Special Moments Koleksiyonu", "/urun/bilge-adam-reis-special-moments-koleksiyonu"),
+        ],
+      },
+      {
+        label: "DerbederBerk Koleksiyonu",
+        href: "/koleksiyon/derbederberk",
+        children: [
+          leaf("Tüm DerbederBerk Koleksiyonu", "/koleksiyon/derbederberk"),
+          leaf("Perişane Koleksiyonu", "/urun/derbederberk-perisane-koleksiyonu"),
+        ],
+      },
+      {
+        label: "Ev Gençleri Special Koleksiyonu",
+        href: "/koleksiyon/ev-gencleri-special",
+        children: [
+          leaf("Tüm Ev Gençleri Special Koleksiyonu", "/koleksiyon/ev-gencleri-special"),
+          leaf("İzmirli Yasin Koleksiyonu", "/urun/ev-gencleri-special-izmirli-yasin-koleksiyonu"),
+        ],
+      },
+      leaf("Streaming Koleksiyonu", "/koleksiyon/streaming"),
+      // Gaming Seti ve Ev Genci 101 Seti şimdilik kapalı (menüde yok, koleksiyonları pasif).
     ],
   },
   {
@@ -50,7 +108,6 @@ export const navigation: NavItem[] = [
     children: [
       branch("Kolye", "/kategori/kolye"),
       branch("Bileklik", "/kategori/bileklik"),
-      branch("Yüzük", "/kategori/yuzuk"),
     ],
   },
   {
@@ -69,23 +126,17 @@ export const navigation: NavItem[] = [
     ],
   },
   {
-    label: "Kozmetik & Sağlık",
-    href: "/kategori/kozmetik",
+    label: "İhtiyaçlar",
+    href: "/kategori/ihtiyaclar",
     children: [
-      branch("Sakal Yağı", "/kategori/sakal-yagi"),
-      branch("Parfüm", "/kategori/parfum"),
-      branch("Bakım Barı / Sabun", "/kategori/sabun"),
-      branch("Kolonya", "/kategori/kolonya"),
+      // Henüz ürün yok: bağlantı değil, "Yakında açılacak" olarak görünür. Ürün gelince `soon(...)` → `branch(...)`.
+      soon("Yeme & İçme", "/kategori/yeme-icme"),
+      soon("Teknoloji", "/kategori/teknoloji"),
+      soon("Market", "/kategori/market"),
+      soon("Kargo", "/kategori/kargo"),
     ],
   },
-  {
-    label: "Aksesuar & Misc.",
-    href: "/kategori/aksesuar",
-    children: [
-      branch("Cüzdan", "/kategori/cuzdan"),
-      branch("Face & Neckwear", "/kategori/face-neckwear"),
-    ],
-  },
+  leaf("Motivasyon", "/kategori/motivasyon"),
 ];
 
 /** `wide` header'da logo ortada: ilk 4 öğe solda, kalanı sağda. */
@@ -97,9 +148,10 @@ export type FooterColumn = { title: string; links: NavItem[] };
 export const footerColumns: FooterColumn[] = [
   {
     title: "Koleksiyonlar",
+    // Alt menüsü olan koleksiyonlar da listelenir (yalnız kendi bağlantısıyla, alt öğeler olmadan).
     links: (
       navigation.find((item) => item.label === "Koleksiyonlar")?.children ?? []
-    ).filter((item) => !item.children),
+    ).map(({ label, href }) => leaf(label, href)),
   },
   {
     title: "Hesabım",

@@ -182,7 +182,7 @@ test.describe("PDP", () => {
   });
 
   test("draft and unknown slugs return 404", async ({ page }) => {
-    for (const slug of ["limon-kolonyasi", "boyle-bir-urun-yok"]) {
+    for (const slug of ["gunluk-planlayici", "boyle-bir-urun-yok"]) {
       const response = await page.goto(`/urun/${slug}`);
       expect(response?.status()).toBe(404);
     }

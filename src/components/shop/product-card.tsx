@@ -33,7 +33,7 @@ export function ProductCard({ product, priority = false, compact = false, classN
             fill
             sizes="(min-width: 1024px) 260px, 70vw"
             priority={priority}
-            className="object-cover"
+            className="object-contain"
           />
         ) : null}
         {product.soldOut ? (

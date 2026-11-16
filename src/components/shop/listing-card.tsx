@@ -35,7 +35,8 @@ export function ListingCard({
 }: ListingCardProps) {
   const href = `/urun/${product.slug}`;
   const square = imageAspect === "SQUARE";
-  const fit = square ? "object-contain" : "object-cover";
+  // Her iki oranda da contain: oranı farklı gerçek fotoğraflar kırpılmaz (yer tutucular zaten 2:3).
+  const fit = "object-contain";
   const summary = variantSummaryText(product);
 
   return (

@@ -31,7 +31,9 @@ export function CollectionGrid({ collections }: { collections: readonly Collecti
                 loading={index < 3 ? "eager" : "lazy"}
                 className="object-cover"
               />
-              <span className="absolute inset-x-0 top-[55%] flex -translate-y-1/2 justify-center px-6">
+              {/* Fotoğraf üstünde ad okunsun: alttan karartma (yer tutucu karoda da zararsız). */}
+              <span aria-hidden className="absolute inset-0 bg-linear-to-t from-header/85 via-header/10 to-transparent" />
+              <span className="absolute inset-x-0 bottom-16 flex justify-center px-6">
                 {collection.wordmark ? (
                   <Image
                     src={collection.wordmark}
@@ -41,7 +43,7 @@ export function CollectionGrid({ collections }: { collections: readonly Collecti
                     className="h-auto max-w-[70%]"
                   />
                 ) : (
-                  <span className="text-2xl font-extrabold tracking-wide text-fg/80 uppercase">
+                  <span className="text-center text-2xl font-extrabold tracking-wide text-fg uppercase">
                     {collection.name}
                   </span>
                 )}

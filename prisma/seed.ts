@@ -45,7 +45,7 @@ async function main() {
       wordmark: collection.wordmark,
       accentHex: collection.accentHex,
       sortOrder: collection.sortOrder,
-      isActive: true,
+      isActive: collection.isActive ?? true,
       parentId: collection.parentSlug ? (collectionIds.get(collection.parentSlug) ?? null) : null,
     };
     const row = await prisma.collection.upsert({

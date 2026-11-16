@@ -35,7 +35,7 @@ export function Footer() {
             </nav>
           ))}
           <div className="col-span-2 flex items-start md:col-span-3 lg:col-span-1">
-            <Logo asLink={false} className="h-24" />
+            <Logo asLink={false} className="h-14" />
           </div>
         </div>
 

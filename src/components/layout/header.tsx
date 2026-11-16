@@ -17,7 +17,7 @@ export function Header() {
         <MobileMenu items={navigation} />
         <Logo
           priority
-          className="absolute left-1/2 h-8 -translate-x-1/2 lg:static lg:mr-4 lg:h-10 lg:translate-x-0 wide:absolute wide:left-1/2 wide:mr-0 wide:-translate-x-1/2"
+          className="absolute left-1/2 h-8 -translate-x-1/2 lg:static lg:mr-4 lg:h-11 lg:translate-x-0 wide:absolute wide:left-1/2 wide:mr-0 wide:-translate-x-1/2"
         />
         <MegaMenu
           items={navigation}

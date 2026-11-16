@@ -9,20 +9,24 @@ type LogoProps = {
   className?: string;
   /** `priority`: header (LCP'ye yakın). */
   priority?: boolean;
+  /** Açık yüzeyde (ödeme sayfası) krem plakalı sürüm; varsayılan koyu yüzey sürümü. */
+  onLight?: boolean;
 };
 
-/** Wordmark (`siteConfig.logo.light`). Alt metin marka adından gelir. */
+/** Logo (`siteConfig.logo`). Alt metin marka adından gelir. */
 export function Logo({
   asLink = true,
   className,
   priority = false,
+  onLight = false,
 }: LogoProps) {
+  const logo = onLight ? siteConfig.logo.onLight : siteConfig.logo.dark;
   const image = (
     <Image
-      src={siteConfig.logo.light}
+      src={logo.src}
       alt={siteConfig.name}
-      width={160}
-      height={40}
+      width={logo.width}
+      height={logo.height}
       priority={priority}
       className="h-full w-auto"
     />

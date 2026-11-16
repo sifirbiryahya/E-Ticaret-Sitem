@@ -91,9 +91,16 @@ export function Gallery({ images, productName }: GalleryProps) {
                     "relative block w-full shrink-0 transition-opacity",
                     index === selected ? "opacity-100" : "opacity-50 hover:opacity-80",
                   )}
+                  // Küçük resim fotoğrafın kendi oranında: yatay fotoğraf kırpılmaz, tamamı görünür.
                   style={{ aspectRatio: `${image.width} / ${image.height}` }}
                 >
-                  <ShopImage image={image} alt="" fill sizes="110px" className="object-cover" />
+                  <ShopImage
+                    image={image}
+                    alt=""
+                    fill
+                    sizes="220px"
+                    className="object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -132,7 +139,7 @@ export function Gallery({ images, productName }: GalleryProps) {
                   type="button"
                   aria-label={`${productName} görselini büyüt`}
                   onClick={() => setLightboxIndex(index)}
-                  className="relative block w-full cursor-zoom-in bg-surface-2"
+                  className="relative block w-full cursor-zoom-in bg-surface-2 lg:max-h-[calc(100dvh-var(--spacing-header)-1rem)]"
                   style={{ aspectRatio }}
                 >
                   <ShopImage
@@ -140,7 +147,8 @@ export function Gallery({ images, productName }: GalleryProps) {
                     fill
                     priority={index === 0}
                     sizes="(min-width: 1024px) 60vw, 100vw"
-                    className="object-cover"
+                    // contain: oranı farklı fotoğraflar kırpılmaz/zoom'lanmaz, tamamı görünür.
+                    className="object-contain"
                   />
                 </button>
               </div>

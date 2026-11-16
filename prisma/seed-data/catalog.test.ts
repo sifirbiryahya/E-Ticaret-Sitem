@@ -16,11 +16,11 @@ describe("buildCatalog()", () => {
     expect(JSON.stringify(buildCatalog())).toBe(JSON.stringify(catalog));
   });
 
-  it("has 6 collections (one child) and the category tree", () => {
-    expect(catalog.collections).toHaveLength(6);
-    expect(catalog.collections.filter((c) => c.parentSlug)).toHaveLength(1);
+  it("has 9 top-level collections and the category tree", () => {
+    expect(catalog.collections).toHaveLength(9);
+    expect(catalog.collections.filter((c) => c.parentSlug)).toHaveLength(0);
     const slugs = catalog.categories.map((c) => c.slug);
-    for (const slug of ["giyim", "tshirt", "corap", "sweatshirt", "zip-hoodie", "taki", "kolye", "bileklik", "yuzuk", "kozmetik", "sakal-yagi", "parfum", "kolonya"]) {
+    for (const slug of ["giyim", "tshirt", "corap", "sweatshirt", "zip-hoodie", "taki", "kolye", "bileklik", "yuzuk", "ihtiyaclar", "masa-setup", "uyku-dinlenme", "kupa-termos", "rutin-plan", "yeme-icme", "teknoloji", "market", "kargo", "motivasyon"]) {
       expect(slugs).toContain(slug);
     }
     for (const category of catalog.categories.filter((c) => c.parentSlug)) {
@@ -33,7 +33,7 @@ describe("buildCatalog()", () => {
     expect(aspect("giyim")).toBe("SQUARE");
     expect(aspect("tshirt")).toBe("SQUARE");
     expect(aspect("taki")).toBe("PORTRAIT");
-    expect(aspect("sakal-yagi")).toBe("PORTRAIT");
+    expect(aspect("masa-setup")).toBe("PORTRAIT");
   });
 
   it("has more than one page of Giyim products (infinite scroll needs > 24)", () => {
@@ -42,13 +42,13 @@ describe("buildCatalog()", () => {
     expect(active.length).toBeGreaterThan(24);
   });
 
-  it("has 40 products with unique slugs and skus, 3 images each", () => {
-    expect(catalog.products).toHaveLength(40);
-    expect(new Set(catalog.products.map((p) => p.slug)).size).toBe(40);
+  it("has 65 products with unique slugs and skus, at least 3 images each", () => {
+    expect(catalog.products).toHaveLength(65);
+    expect(new Set(catalog.products.map((p) => p.slug)).size).toBe(65);
     const skus = catalog.products.flatMap((p) => p.variants.map((v) => v.sku));
     expect(new Set(skus).size).toBe(skus.length);
     for (const product of catalog.products) {
-      expect(product.images).toHaveLength(3);
+      expect(product.images.length).toBeGreaterThanOrEqual(3);
       expect(product.reviews.length).toBeLessThanOrEqual(12);
     }
   });

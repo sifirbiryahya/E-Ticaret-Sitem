@@ -54,7 +54,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // iyzipay kaynak dosyalarını çalışma zamanında `fs.readdirSync` + `require` ile yükler: paketlenmemeli.
   serverExternalPackages: ["iyzipay"],
-  images: { remotePatterns: storageImagePatterns() },
+  // 90: vitrin (hero) görselleri yüksek kalitede sunulur; Next 16 yalnız burada listelenen kaliteleri kabul eder.
+  images: { remotePatterns: storageImagePatterns(), qualities: [75, 90] },
 };
 
 export default nextConfig;

@@ -120,13 +120,20 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
                           <ul className="overflow-hidden pl-5">
                             {item.children!.map((child) => (
                               <li key={child.href}>
-                                <Link
-                                  href={child.href}
-                                  onClick={close}
-                                  className="block py-2 text-base text-fg"
-                                >
-                                  {child.label}
-                                </Link>
+                                {child.soon ? (
+                                  <p className="py-2 text-base text-fg-muted">
+                                    {child.label}
+                                    <span className="block text-13 leading-4">Yakında açılacak</span>
+                                  </p>
+                                ) : (
+                                  <Link
+                                    href={child.href}
+                                    onClick={close}
+                                    className="block py-2 text-base text-fg"
+                                  >
+                                    {child.label}
+                                  </Link>
+                                )}
                               </li>
                             ))}
                           </ul>

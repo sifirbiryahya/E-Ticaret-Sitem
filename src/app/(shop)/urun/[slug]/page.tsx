@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { BuyBox } from "@/components/shop/pdp/buy-box";
 import { Description } from "@/components/shop/pdp/description";
 import { Gallery } from "@/components/shop/pdp/gallery";
+import { ProductMusic } from "@/components/shop/pdp/product-music";
+import { productMusic } from "@/config/product-audio";
 import { Reviews } from "@/components/shop/pdp/reviews";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductCarousel } from "@/components/shop/product-carousel";
@@ -56,6 +58,7 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
         } as CSSProperties
       }
     >
+      {productMusic[product.slug] ? <ProductMusic src={productMusic[product.slug].src} /> : null}
       <JsonLd data={productJsonLd(product, reviews)} />
       <JsonLd data={breadcrumbJsonLd(productCrumbs(product), getEnv().NEXT_PUBLIC_SITE_URL)} />
 

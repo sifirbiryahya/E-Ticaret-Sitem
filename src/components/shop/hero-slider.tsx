@@ -76,6 +76,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                   fill
                   sizes="100vw"
                   priority={index === 0}
+                  quality={90}
                   className="object-cover"
                 />
               </Link>

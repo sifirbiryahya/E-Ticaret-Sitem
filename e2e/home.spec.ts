@@ -92,7 +92,7 @@ test("quick add: single-size product is added directly", async ({ page }) => {
   await page.evaluate(() => window.localStorage.removeItem("cart-v1"));
   await page.reload();
   const region = page.getByRole("region", { name: "Öne Çıkanlar" });
-  const quickAdd = region.getByRole("button", { name: "Sepete ekle: Erkek Parfüm 100 ml" });
+  const quickAdd = region.getByRole("button", { name: "Sepete ekle: Paslanmaz Termos 500 ml" });
   await quickAdd.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: /Sepetim \( 1 \)/ })).toBeVisible();

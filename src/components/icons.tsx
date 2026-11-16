@@ -26,6 +26,8 @@ import {
   Trash2,
   Truck,
   User,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -53,6 +55,8 @@ export const iconMap = {
   star: Star,
   check: Check,
   message: MessageSquare, // "Yorum Yap" (ref 06)
+  volume: Volume2, // ürün müziği açık (REF-YOK)
+  "volume-off": VolumeX, // ürün müziği kapalı (REF-YOK)
 } as const;
 
 export type IconName = keyof typeof iconMap;

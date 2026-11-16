@@ -20,19 +20,26 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [featured, collections, reviews, summary] = await Promise.all([
-    getFeatured(8),
+  const [featuredAll, collections, reviews, summary] = await Promise.all([
+    getFeatured(24),
     getCollections(),
     getHomeReviews(12),
     getReviewSummary(),
   ]);
+
+  // Şerit sırası: önce siteConfig.featuredOrder (listedeki sıra), kalanlar getFeatured'ın (en yeni önce) sırasıyla.
+  const rank = (slug: string) => {
+    const at = siteConfig.featuredOrder.indexOf(slug);
+    return at === -1 ? siteConfig.featuredOrder.length : at;
+  };
+  const featured = [...featuredAll].sort((a, b) => rank(a.slug) - rank(b.slug)).slice(0, 8);
 
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteConfig.name,
     url: getEnv().NEXT_PUBLIC_SITE_URL,
-    logo: new URL(siteConfig.logo.light, getEnv().NEXT_PUBLIC_SITE_URL).toString(),
+    logo: new URL(siteConfig.logo.onLight.src, getEnv().NEXT_PUBLIC_SITE_URL).toString(),
   };
 
   return (
