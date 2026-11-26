@@ -47,8 +47,9 @@ export function HeaderActions() {
     searchButtonRef.current?.focus();
   }, []);
 
+  // -mr-2 = header'ın sağ iç boşluğu (px-2 / lg:pr-2): sepet düğmesi kenara yaslanır ama taşmaz (rozet kırpılmaz).
   return (
-    <div className="-mr-2.5 ml-auto flex items-center lg:ml-0">
+    <div className="-mr-2 ml-auto flex items-center lg:ml-0">
       <IconButton
         ref={searchButtonRef}
         aria-label={searchOpen ? "Aramayı kapat" : "Ara"}

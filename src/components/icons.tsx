@@ -135,9 +135,10 @@ export function CartBagIcon({
   return (
     <span className={cn("relative inline-flex", className)}>
       <ShoppingBag className="size-6" aria-hidden="true" />
-      <span className="absolute -top-1 -right-2 text-11 leading-none font-bold">
-        {count}
-      </span>
+      {/* Boş sepette sayı gösterilmez; adet erişilebilir adda ("Sepet 0") kalır. */}
+      {count > 0 ? (
+        <span className="absolute -top-1 -right-2 text-11 leading-none font-bold">{count}</span>
+      ) : null}
     </span>
   );
 }
